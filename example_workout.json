@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "workout": {
+    "date": "2026-12-22",
+    "template_code": "UPPER_A",
+    "program_code": "BALANCED_UL_1",
+    "duration_minutes": 42,
+    "sleep_hours": 7.0,
+    "energy_level": 4,
+    "body_weight_kg": 82.5,
+    "status": "completed",
+    "training_phase": "normal",
+    "general_notes": "Example import. Replace with actual workout data."
+  },
+  "exercises": [
+    {
+      "exercise_code": "INCLINE_DUMBBELL_PRESS",
+      "sequence": 1,
+      "phase": "main",
+      "prescription_code": "UA_INCLINE_DB_PRESS",
+      "sets": [
+        {"number": 1, "type": "warmup", "weight_kg": 14, "reps": 10, "side": "both"},
+        {"number": 2, "type": "working", "weight_kg": 20, "reps": 10, "rir": 3, "side": "both"},
+        {"number": 3, "type": "working", "weight_kg": 20, "reps": 10, "rir": 3, "side": "both"},
+        {"number": 4, "type": "working", "weight_kg": 20, "reps": 10, "rir": 3, "side": "both"}
+      ]
+    }
+  ],
+  "cardio": [],
+  "training_notes": []
+}

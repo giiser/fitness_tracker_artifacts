@@ -1,0 +1,1621 @@
+{
+  "schema_version": "1.0",
+  "program": {
+    "code": "BALANCED_UL_1",
+    "name": "Balanced Upper Lower",
+    "version": "1.0",
+    "goal": "Balanced development of strength, muscle mass, stability, mobility and endurance.",
+    "duration_min_weeks": 8,
+    "duration_max_weeks": 12,
+    "strength_days_per_week": 4,
+    "endurance_days_per_week": 1,
+    "status": "active",
+    "notes": "Baseline program. Preserve this version for historical comparisons; create a new version when the plan changes."
+  },
+  "templates": [
+    {
+      "code": "UPPER_A",
+      "name": "Upper A",
+      "workout_type": "strength",
+      "focus": "Upper-body strength and pull-up development",
+      "weekday": 1,
+      "sequence": 1,
+      "planned_duration_min": 40,
+      "planned_duration_max": 50,
+      "prescriptions": [
+        {
+          "code": "UA_WARM_THORACIC",
+          "exercise_code": "THORACIC_EXTENSION",
+          "sequence": 1,
+          "phase": "warmup",
+          "planned_sets": 1,
+          "rep_min": 8,
+          "rep_max": 10,
+          "notes": "Thoracic extension."
+        },
+        {
+          "code": "UA_WARM_WALL_SLIDES",
+          "exercise_code": "WALL_SLIDES",
+          "sequence": 2,
+          "phase": "warmup",
+          "planned_sets": 2,
+          "rep_min": 10,
+          "rep_max": 10
+        },
+        {
+          "code": "UA_WARM_BAND_PULL_APARTS",
+          "exercise_code": "BAND_PULL_APARTS",
+          "sequence": 3,
+          "phase": "warmup",
+          "planned_sets": 2,
+          "rep_min": 15,
+          "rep_max": 15
+        },
+        {
+          "code": "UA_WARM_SCAPULAR_PULLUPS",
+          "exercise_code": "SCAPULAR_PULLUPS",
+          "sequence": 4,
+          "phase": "warmup",
+          "planned_sets": 2,
+          "rep_min": 6,
+          "rep_max": 6
+        },
+        {
+          "code": "UA_PULLUPS",
+          "exercise_code": "PULL_UPS",
+          "sequence": 5,
+          "phase": "main",
+          "planned_sets": 4,
+          "rep_min": 3,
+          "rep_max": 5,
+          "rest_seconds": 150,
+          "progression_type": "double_progression",
+          "notes": "Keep approximately 2 reps in reserve.",
+          "target_rir_min": 2,
+          "target_rir_max": 2
+        },
+        {
+          "code": "UA_INCLINE_DB_PRESS",
+          "exercise_code": "INCLINE_DUMBBELL_PRESS",
+          "sequence": 6,
+          "phase": "main",
+          "planned_sets": 3,
+          "rep_min": 6,
+          "rep_max": 8,
+          "rest_seconds": 150,
+          "progression_type": "double_progression",
+          "target_rir_min": 1,
+          "target_rir_max": 2
+        },
+        {
+          "code": "UA_CABLE_ROW",
+          "exercise_code": "SINGLE_ARM_CABLE_ROW",
+          "sequence": 7,
+          "phase": "main",
+          "planned_sets": 2,
+          "rep_min": 8,
+          "rep_max": 12,
+          "rest_seconds": 75,
+          "superset_group": "A",
+          "progression_type": "double_progression",
+          "notes": "Reps per arm; record left and right separately.",
+          "target_rir_min": 2,
+          "target_rir_max": 2
+        },
+        {
+          "code": "UA_LANDMINE_PRESS",
+          "exercise_code": "SINGLE_ARM_LANDMINE_PRESS",
+          "sequence": 8,
+          "phase": "main",
+          "planned_sets": 2,
+          "rep_min": 8,
+          "rep_max": 10,
+          "rest_seconds": 75,
+          "superset_group": "A",
+          "progression_type": "double_progression",
+          "notes": "Standing; avoid lumbar extension; reps per arm.",
+          "target_rir_min": 2,
+          "target_rir_max": 2
+        },
+        {
+          "code": "UA_LATERAL_RAISE",
+          "exercise_code": "DUMBBELL_LATERAL_RAISE",
+          "sequence": 9,
+          "phase": "main",
+          "planned_sets": 2,
+          "rep_min": 12,
+          "rep_max": 20,
+          "rest_seconds": 60,
+          "superset_group": "B",
+          "progression_type": "double_progression",
+          "target_rir_min": 1,
+          "target_rir_max": 2
+        },
+        {
+          "code": "UA_EXTERNAL_ROTATION",
+          "exercise_code": "CABLE_EXTERNAL_ROTATION",
+          "sequence": 10,
+          "phase": "main",
+          "planned_sets": 2,
+          "rep_min": 12,
+          "rep_max": 15,
+          "rest_seconds": 60,
+          "superset_group": "B",
+          "progression_type": "double_progression",
+          "notes": "Light load; reps per arm.",
+          "target_rir_min": 2,
+          "target_rir_max": 2
+        }
+      ]
+    },
+    {
+      "code": "LOWER_A",
+      "name": "Lower A",
+      "workout_type": "strength",
+      "focus": "Hamstrings, glutes and unilateral strength",
+      "weekday": 2,
+      "sequence": 2,
+      "planned_duration_min": 40,
+      "planned_duration_max": 50,
+      "prescriptions": [
+        {
+          "code": "LA_RDL",
+          "exercise_code": "ROMANIAN_DEADLIFT",
+          "sequence": 1,
+          "phase": "main",
+          "planned_sets": 3,
+          "rep_min": 6,
+          "rep_max": 10,
+          "rest_seconds": 150,
+          "progression_type": "double_progression",
+          "notes": "Hinge through the hips.",
+          "target_rir_min": 1,
+          "target_rir_max": 2
+        },
+        {
+          "code": "LA_BULGARIAN_SPLIT_SQUAT",
+          "exercise_code": "BULGARIAN_SPLIT_SQUAT",
+          "sequence": 2,
+          "phase": "main",
+          "planned_sets": 3,
+          "rep_min": 8,
+          "rep_max": 10,
+          "rest_seconds": 120,
+          "progression_type": "double_progression",
+          "notes": "Reps per leg; control knee and torso.",
+          "target_rir_min": 2,
+          "target_rir_max": 2
+        },
+        {
+          "code": "LA_SEATED_LEG_CURL",
+          "exercise_code": "SEATED_LEG_CURL",
+          "sequence": 3,
+          "phase": "main",
+          "planned_sets": 2,
+          "rep_min": 10,
+          "rep_max": 15,
+          "rest_seconds": 75,
+          "superset_group": "A",
+          "progression_type": "double_progression",
+          "target_rir_min": 1,
+          "target_rir_max": 2
+        },
+        {
+          "code": "LA_STANDING_CALF_RAISE",
+          "exercise_code": "STANDING_CALF_RAISE",
+          "sequence": 4,
+          "phase": "main",
+          "planned_sets": 3,
+          "rep_min": 10,
+          "rep_max": 15,
+          "rest_seconds": 75,
+          "superset_group": "A",
+          "progression_type": "double_progression",
+          "notes": "Use dumbbells or Smith Machine; no dedicated calf machine required.",
+          "target_rir_min": 1,
+          "target_rir_max": 2
+        },
+        {
+          "code": "LA_COPENHAGEN_PLANK",
+          "exercise_code": "COPENHAGEN_PLANK",
+          "sequence": 5,
+          "phase": "main",
+          "planned_sets": 2,
+          "duration_min_sec": 15,
+          "duration_max_sec": 25,
+          "rest_seconds": 60,
+          "progression_type": "time_progression",
+          "notes": "Short lever with knee supported; record each side separately."
+        }
+      ]
+    },
+    {
+      "code": "UPPER_B",
+      "name": "Upper B",
+      "workout_type": "strength",
+      "focus": "Shoulders, back and shoulder-joint stability",
+      "weekday": 4,
+      "sequence": 3,
+      "planned_duration_min": 40,
+      "planned_duration_max": 50,
+      "prescriptions": [
+        {
+          "code": "UB_WARM_THORACIC",
+          "exercise_code": "THORACIC_EXTENSION",
+          "sequence": 1,
+          "phase": "warmup",
+          "planned_sets": 1,
+          "rep_min": 8,
+          "rep_max": 10
+        },
+        {
+          "code": "UB_WARM_WALL_SLIDES",
+          "exercise_code": "WALL_SLIDES",
+          "sequence": 2,
+          "phase": "warmup",
+          "planned_sets": 2,
+          "rep_min": 10,
+          "rep_max": 10
+        },
+        {
+          "code": "UB_WARM_BAND_PULL_APARTS",
+          "exercise_code": "BAND_PULL_APARTS",
+          "sequence": 3,
+          "phase": "warmup",
+          "planned_sets": 2,
+          "rep_min": 15,
+          "rep_max": 15
+        },
+        {
+          "code": "UB_WARM_SCAPULAR_PULLUPS",
+          "exercise_code": "SCAPULAR_PULLUPS",
+          "sequence": 4,
+          "phase": "warmup",
+          "planned_sets": 2,
+          "rep_min": 6,
+          "rep_max": 6
+        },
+        {
+          "code": "UB_ASSISTED_PULLUPS",
+          "exercise_code": "ASSISTED_PULL_UPS",
+          "sequence": 5,
+          "phase": "main",
+          "planned_sets": 3,
+          "rep_min": 6,
+          "rep_max": 8,
+          "rest_seconds": 120,
+          "progression_type": "double_progression",
+          "notes": "Record assistance in assistance_kg; lower assistance over time when appropriate.",
+          "target_rir_min": 2,
+          "target_rir_max": 3
+        },
+        {
+          "code": "UB_DB_SHOULDER_PRESS",
+          "exercise_code": "SEATED_DUMBBELL_SHOULDER_PRESS",
+          "sequence": 6,
+          "phase": "main",
+          "planned_sets": 3,
+          "rep_min": 6,
+          "rep_max": 10,
+          "rest_seconds": 120,
+          "progression_type": "double_progression",
+          "target_rir_min": 1,
+          "target_rir_max": 2
+        },
+        {
+          "code": "UB_SINGLE_ARM_LAT_PULLDOWN",
+          "exercise_code": "SINGLE_ARM_LAT_PULLDOWN",
+          "sequence": 7,
+          "phase": "main",
+          "planned_sets": 2,
+          "rep_min": 10,
+          "rep_max": 12,
+          "rest_seconds": 75,
+          "progression_type": "double_progression",
+          "notes": "Reps per arm.",
+          "target_rir_min": 2,
+          "target_rir_max": 2
+        },
+        {
+          "code": "UB_CHEST_SUPPORTED_ROW",
+          "exercise_code": "CHEST_SUPPORTED_ROW",
+          "sequence": 8,
+          "phase": "main",
+          "planned_sets": 2,
+          "rep_min": 8,
+          "rep_max": 12,
+          "rest_seconds": 75,
+          "progression_type": "double_progression",
+          "target_rir_min": 1,
+          "target_rir_max": 2
+        },
+        {
+          "code": "UB_REVERSE_CABLE_FLY",
+          "exercise_code": "REVERSE_CABLE_FLY",
+          "sequence": 9,
+          "phase": "main",
+          "planned_sets": 2,
+          "rep_min": 12,
+          "rep_max": 20,
+          "rest_seconds": 60,
+          "progression_type": "double_progression",
+          "notes": "Use two cables; control the movement without momentum.",
+          "target_rir_min": 1,
+          "target_rir_max": 2
+        },
+        {
+          "code": "UB_EXTERNAL_ROTATION",
+          "exercise_code": "CABLE_EXTERNAL_ROTATION",
+          "sequence": 10,
+          "phase": "main",
+          "planned_sets": 2,
+          "rep_min": 12,
+          "rep_max": 15,
+          "rest_seconds": 60,
+          "progression_type": "double_progression",
+          "notes": "Light load; reps per arm.",
+          "target_rir_min": 2,
+          "target_rir_max": 2
+        },
+        {
+          "code": "UB_OPTIONAL_DEAD_HANG",
+          "exercise_code": "DEAD_HANG",
+          "sequence": 11,
+          "phase": "optional",
+          "planned_sets": 2,
+          "duration_min_sec": 20,
+          "duration_max_sec": 30,
+          "notes": "Optional, only if shoulders feel comfortable."
+        },
+        {
+          "code": "UB_OPTIONAL_WALL_ANGELS",
+          "exercise_code": "WALL_ANGELS",
+          "sequence": 12,
+          "phase": "optional",
+          "planned_sets": 2,
+          "rep_min": 10,
+          "rep_max": 10
+        },
+        {
+          "code": "UB_OPTIONAL_SHOULDER_CARS",
+          "exercise_code": "SHOULDER_CARS",
+          "sequence": 13,
+          "phase": "optional",
+          "planned_sets": 1,
+          "rep_min": 5,
+          "rep_max": 5,
+          "notes": "Five slow circles in each direction."
+        }
+      ]
+    },
+    {
+      "code": "LOWER_B",
+      "name": "Lower B",
+      "workout_type": "strength",
+      "focus": "Quadriceps, glutes and unilateral strength",
+      "weekday": 5,
+      "sequence": 4,
+      "planned_duration_min": 40,
+      "planned_duration_max": 50,
+      "notes": "If session exceeds 50 minutes, reduce Leg Extension to one set. If Back Extension affects Reverse Lunge quality, move it after Leg Extension.",
+      "prescriptions": [
+        {
+          "code": "LB_SMITH_SQUAT",
+          "exercise_code": "SMITH_MACHINE_SQUAT",
+          "sequence": 1,
+          "phase": "main",
+          "planned_sets": 3,
+          "rep_min": 8,
+          "rep_max": 12,
+          "rest_seconds": 150,
+          "progression_type": "double_progression",
+          "notes": "Track plates only if that is the user's consistent convention; record the same convention every session.",
+          "target_rir_min": 1,
+          "target_rir_max": 2
+        },
+        {
+          "code": "LB_HIP_THRUST",
+          "exercise_code": "HIP_THRUST",
+          "sequence": 2,
+          "phase": "main",
+          "planned_sets": 3,
+          "rep_min": 8,
+          "rep_max": 12,
+          "rest_seconds": 120,
+          "progression_type": "double_progression",
+          "target_rir_min": 1,
+          "target_rir_max": 2
+        },
+        {
+          "code": "LB_REVERSE_LUNGE",
+          "exercise_code": "REVERSE_LUNGE",
+          "sequence": 3,
+          "phase": "main",
+          "planned_sets": 2,
+          "rep_min": 8,
+          "rep_max": 10,
+          "rest_seconds": 90,
+          "progression_type": "double_progression",
+          "notes": "Reps per leg.",
+          "target_rir_min": 2,
+          "target_rir_max": 2
+        },
+        {
+          "code": "LB_BACK_EXTENSION",
+          "exercise_code": "FORTY_FIVE_DEGREE_BACK_EXTENSION",
+          "sequence": 4,
+          "phase": "main",
+          "planned_sets": 2,
+          "rep_min": 10,
+          "rep_max": 15,
+          "rest_seconds": 75,
+          "progression_type": "double_progression",
+          "notes": "Start bodyweight; hip hinge; finish with torso aligned with legs.",
+          "target_rir_min": 1,
+          "target_rir_max": 2
+        },
+        {
+          "code": "LB_LEG_EXTENSION",
+          "exercise_code": "LEG_EXTENSION",
+          "sequence": 5,
+          "phase": "main",
+          "planned_sets": 2,
+          "rep_min": 10,
+          "rep_max": 15,
+          "rest_seconds": 60,
+          "progression_type": "double_progression",
+          "notes": "May be reduced to one set if session exceeds 50 minutes.",
+          "target_rir_min": 1,
+          "target_rir_max": 2
+        },
+        {
+          "code": "LB_SEATED_CALF_RAISE",
+          "exercise_code": "SEATED_DUMBBELL_CALF_RAISE",
+          "sequence": 6,
+          "phase": "main",
+          "planned_sets": 2,
+          "rep_min": 12,
+          "rep_max": 20,
+          "rest_seconds": 60,
+          "progression_type": "double_progression",
+          "target_rir_min": 1,
+          "target_rir_max": 2
+        }
+      ]
+    },
+    {
+      "code": "ENDURANCE",
+      "name": "Endurance",
+      "workout_type": "endurance",
+      "focus": "Aerobic fitness; conversational Zone 2 effort where applicable",
+      "weekday": 7,
+      "sequence": 5,
+      "planned_duration_min": 25,
+      "planned_duration_max": 45,
+      "notes": "Use the talk test. Replace running with cycling if it impairs leg recovery or causes discomfort.",
+      "cardio_prescriptions": [
+        {
+          "rotation_week": 1,
+          "activity_type": "swimming",
+          "duration_min_seconds": 1800,
+          "duration_max_seconds": 2400,
+          "distance_min_m": 1000,
+          "distance_max_m": 1500,
+          "intensity_zone": null
+        },
+        {
+          "rotation_week": 2,
+          "activity_type": "cycling",
+          "duration_min_seconds": 2100,
+          "duration_max_seconds": 2700,
+          "distance_min_m": null,
+          "distance_max_m": null,
+          "intensity_zone": "zone_2"
+        },
+        {
+          "rotation_week": 3,
+          "activity_type": "running",
+          "duration_min_seconds": 1500,
+          "duration_max_seconds": 2100,
+          "distance_min_m": null,
+          "distance_max_m": null,
+          "intensity_zone": "easy"
+        },
+        {
+          "rotation_week": 4,
+          "activity_type": "swimming",
+          "duration_min_seconds": 1800,
+          "duration_max_seconds": 2400,
+          "distance_min_m": null,
+          "distance_max_m": 1500,
+          "intensity_zone": null
+        }
+      ]
+    }
+  ],
+  "exercise_catalog": [
+    {
+      "code": "THORACIC_EXTENSION",
+      "name": "Thoracic Extension",
+      "category": "mobility",
+      "movement_pattern": "thoracic_extension",
+      "equipment": "foam_roller",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "thoracic_spine"
+      ]
+    },
+    {
+      "code": "WALL_SLIDES",
+      "name": "Wall Slides",
+      "category": "mobility",
+      "movement_pattern": "scapular_control",
+      "equipment": "wall",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "shoulders",
+        "upper_back"
+      ]
+    },
+    {
+      "code": "BAND_PULL_APARTS",
+      "name": "Band Pull-Aparts",
+      "category": "mobility",
+      "movement_pattern": "horizontal_pull",
+      "equipment": "resistance_band",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "rear_deltoids",
+        "upper_back"
+      ]
+    },
+    {
+      "code": "SCAPULAR_PULLUPS",
+      "name": "Scapular Pull-ups",
+      "category": "mobility",
+      "movement_pattern": "vertical_pull",
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "lats",
+        "scapular_stabilizers"
+      ]
+    },
+    {
+      "code": "PULL_UPS",
+      "name": "Pull-ups",
+      "category": "strength",
+      "movement_pattern": "vertical_pull",
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "lats",
+        "biceps",
+        "upper_back"
+      ]
+    },
+    {
+      "code": "INCLINE_DUMBBELL_PRESS",
+      "name": "Incline Dumbbell Press",
+      "category": "strength",
+      "movement_pattern": "incline_horizontal_push",
+      "equipment": "dumbbell",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "chest",
+        "front_deltoids",
+        "triceps"
+      ]
+    },
+    {
+      "code": "SINGLE_ARM_CABLE_ROW",
+      "name": "Single-Arm Cable Row",
+      "category": "strength",
+      "movement_pattern": "horizontal_pull",
+      "equipment": "cable",
+      "laterality": "unilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "lats",
+        "rhomboids",
+        "biceps"
+      ]
+    },
+    {
+      "code": "SINGLE_ARM_LANDMINE_PRESS",
+      "name": "Single-Arm Landmine Press",
+      "category": "strength",
+      "movement_pattern": "diagonal_push",
+      "equipment": "landmine",
+      "laterality": "unilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "shoulders",
+        "triceps",
+        "core"
+      ]
+    },
+    {
+      "code": "DUMBBELL_LATERAL_RAISE",
+      "name": "Dumbbell Lateral Raise",
+      "category": "strength",
+      "movement_pattern": "shoulder_abduction",
+      "equipment": "dumbbell",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "side_deltoids"
+      ]
+    },
+    {
+      "code": "CABLE_EXTERNAL_ROTATION",
+      "name": "Cable External Rotation",
+      "category": "strength",
+      "movement_pattern": "shoulder_external_rotation",
+      "equipment": "cable",
+      "laterality": "unilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "rotator_cuff"
+      ]
+    },
+    {
+      "code": "ROMANIAN_DEADLIFT",
+      "name": "Romanian Deadlift",
+      "category": "strength",
+      "movement_pattern": "hip_hinge",
+      "equipment": "barbell",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "hamstrings",
+        "glutes",
+        "erector_spinae"
+      ]
+    },
+    {
+      "code": "BULGARIAN_SPLIT_SQUAT",
+      "name": "Bulgarian Split Squat",
+      "category": "strength",
+      "movement_pattern": "unilateral_squat",
+      "equipment": "dumbbell_or_smith_machine",
+      "laterality": "unilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "quadriceps",
+        "glutes"
+      ]
+    },
+    {
+      "code": "SEATED_LEG_CURL",
+      "name": "Seated Leg Curl",
+      "category": "strength",
+      "movement_pattern": "knee_flexion",
+      "equipment": "machine",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "hamstrings"
+      ]
+    },
+    {
+      "code": "STANDING_CALF_RAISE",
+      "name": "Standing Calf Raise",
+      "category": "strength",
+      "movement_pattern": "plantar_flexion",
+      "equipment": "dumbbell_or_smith_machine",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "calves"
+      ]
+    },
+    {
+      "code": "COPENHAGEN_PLANK",
+      "name": "Copenhagen Plank",
+      "category": "core",
+      "movement_pattern": "anti_lateral_flexion",
+      "equipment": "bench",
+      "laterality": "unilateral",
+      "measurement_type": "duration",
+      "muscle_groups": [
+        "adductors",
+        "core"
+      ]
+    },
+    {
+      "code": "ASSISTED_PULL_UPS",
+      "name": "Assisted Pull-ups",
+      "category": "strength",
+      "movement_pattern": "vertical_pull",
+      "equipment": "assisted_pull_up_machine_or_band",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "lats",
+        "biceps",
+        "upper_back"
+      ]
+    },
+    {
+      "code": "SEATED_DUMBBELL_SHOULDER_PRESS",
+      "name": "Seated Dumbbell Shoulder Press",
+      "category": "strength",
+      "movement_pattern": "vertical_push",
+      "equipment": "dumbbell",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "shoulders",
+        "triceps"
+      ]
+    },
+    {
+      "code": "SINGLE_ARM_LAT_PULLDOWN",
+      "name": "Single-Arm Lat Pulldown",
+      "category": "strength",
+      "movement_pattern": "vertical_pull",
+      "equipment": "cable",
+      "laterality": "unilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "lats",
+        "biceps"
+      ]
+    },
+    {
+      "code": "CHEST_SUPPORTED_ROW",
+      "name": "Chest-Supported Row",
+      "category": "strength",
+      "movement_pattern": "horizontal_pull",
+      "equipment": "machine_or_dumbbell",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "rhomboids",
+        "lats",
+        "rear_deltoids"
+      ]
+    },
+    {
+      "code": "REVERSE_CABLE_FLY",
+      "name": "Reverse Cable Fly",
+      "category": "strength",
+      "movement_pattern": "horizontal_abduction",
+      "equipment": "dual_cable",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "rear_deltoids",
+        "upper_back"
+      ]
+    },
+    {
+      "code": "DEAD_HANG",
+      "name": "Dead Hang",
+      "category": "mobility",
+      "movement_pattern": "shoulder_decompression",
+      "equipment": "pull_up_bar",
+      "laterality": "bilateral",
+      "measurement_type": "duration",
+      "muscle_groups": [
+        "grip",
+        "shoulders"
+      ]
+    },
+    {
+      "code": "WALL_ANGELS",
+      "name": "Wall Angels",
+      "category": "mobility",
+      "movement_pattern": "scapular_control",
+      "equipment": "wall",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "shoulders",
+        "upper_back"
+      ]
+    },
+    {
+      "code": "SHOULDER_CARS",
+      "name": "Shoulder CARs",
+      "category": "mobility",
+      "movement_pattern": "shoulder_rotation",
+      "equipment": "bodyweight",
+      "laterality": "unilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "shoulders"
+      ]
+    },
+    {
+      "code": "SMITH_MACHINE_SQUAT",
+      "name": "Smith Machine Squat",
+      "category": "strength",
+      "movement_pattern": "squat",
+      "equipment": "smith_machine",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "quadriceps",
+        "glutes"
+      ]
+    },
+    {
+      "code": "HIP_THRUST",
+      "name": "Hip Thrust",
+      "category": "strength",
+      "movement_pattern": "hip_extension",
+      "equipment": "barbell_or_machine",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "glutes",
+        "hamstrings"
+      ]
+    },
+    {
+      "code": "REVERSE_LUNGE",
+      "name": "Reverse Lunge",
+      "category": "strength",
+      "movement_pattern": "unilateral_squat",
+      "equipment": "dumbbell_or_bodyweight",
+      "laterality": "unilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "quadriceps",
+        "glutes"
+      ]
+    },
+    {
+      "code": "FORTY_FIVE_DEGREE_BACK_EXTENSION",
+      "name": "45° Back Extension",
+      "category": "strength",
+      "movement_pattern": "hip_extension",
+      "equipment": "back_extension_bench",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "glutes",
+        "hamstrings",
+        "erector_spinae"
+      ]
+    },
+    {
+      "code": "LEG_EXTENSION",
+      "name": "Leg Extension",
+      "category": "strength",
+      "movement_pattern": "knee_extension",
+      "equipment": "machine",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "quadriceps"
+      ]
+    },
+    {
+      "code": "SEATED_DUMBBELL_CALF_RAISE",
+      "name": "Seated Dumbbell Calf Raise",
+      "category": "strength",
+      "movement_pattern": "plantar_flexion_knee_flexed",
+      "equipment": "dumbbell_and_bench",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "soleus",
+        "calves"
+      ]
+    },
+    {
+      "code": "INCLINE_CHEST_PRESS_MACHINE",
+      "name": "Incline Chest Press Machine",
+      "category": "strength",
+      "movement_pattern": "incline_horizontal_push",
+      "equipment": "machine",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "chest",
+        "front_deltoids",
+        "triceps"
+      ]
+    },
+    {
+      "code": "SMITH_MACHINE_INCLINE_PRESS",
+      "name": "Smith Machine Incline Press",
+      "category": "strength",
+      "movement_pattern": "incline_horizontal_push",
+      "equipment": "smith_machine",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "chest",
+        "front_deltoids",
+        "triceps"
+      ]
+    },
+    {
+      "code": "CHEST_SUPPORTED_DUMBBELL_ROW",
+      "name": "Chest-Supported Dumbbell Row",
+      "category": "strength",
+      "movement_pattern": "horizontal_pull",
+      "equipment": "dumbbell_and_bench",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "lats",
+        "rhomboids"
+      ]
+    },
+    {
+      "code": "SEATED_CABLE_ROW",
+      "name": "Seated Cable Row",
+      "category": "strength",
+      "movement_pattern": "horizontal_pull",
+      "equipment": "cable",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "lats",
+        "rhomboids",
+        "biceps"
+      ]
+    },
+    {
+      "code": "HALF_KNEELING_SINGLE_ARM_CABLE_PRESS",
+      "name": "Half-Kneeling Single-Arm Cable Press",
+      "category": "strength",
+      "movement_pattern": "diagonal_push",
+      "equipment": "cable",
+      "laterality": "unilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "chest",
+        "shoulders",
+        "core"
+      ]
+    },
+    {
+      "code": "SINGLE_ARM_DUMBBELL_SHOULDER_PRESS",
+      "name": "Single-Arm Dumbbell Shoulder Press",
+      "category": "strength",
+      "movement_pattern": "vertical_push",
+      "equipment": "dumbbell",
+      "laterality": "unilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "shoulders",
+        "triceps",
+        "core"
+      ]
+    },
+    {
+      "code": "CABLE_LATERAL_RAISE",
+      "name": "Cable Lateral Raise",
+      "category": "strength",
+      "movement_pattern": "shoulder_abduction",
+      "equipment": "cable",
+      "laterality": "unilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "side_deltoids"
+      ]
+    },
+    {
+      "code": "MACHINE_LATERAL_RAISE",
+      "name": "Machine Lateral Raise",
+      "category": "strength",
+      "movement_pattern": "shoulder_abduction",
+      "equipment": "machine",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "side_deltoids"
+      ]
+    },
+    {
+      "code": "BAND_EXTERNAL_ROTATION",
+      "name": "Band External Rotation",
+      "category": "strength",
+      "movement_pattern": "shoulder_external_rotation",
+      "equipment": "resistance_band",
+      "laterality": "unilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "rotator_cuff"
+      ]
+    },
+    {
+      "code": "SIDE_LYING_DUMBBELL_EXTERNAL_ROTATION",
+      "name": "Side-Lying Dumbbell External Rotation",
+      "category": "strength",
+      "movement_pattern": "shoulder_external_rotation",
+      "equipment": "dumbbell",
+      "laterality": "unilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "rotator_cuff"
+      ]
+    },
+    {
+      "code": "DUMBBELL_ROMANIAN_DEADLIFT",
+      "name": "Dumbbell Romanian Deadlift",
+      "category": "strength",
+      "movement_pattern": "hip_hinge",
+      "equipment": "dumbbell",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "hamstrings",
+        "glutes"
+      ]
+    },
+    {
+      "code": "CABLE_PULL_THROUGH",
+      "name": "Cable Pull-Through",
+      "category": "strength",
+      "movement_pattern": "hip_hinge",
+      "equipment": "cable",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "glutes",
+        "hamstrings"
+      ]
+    },
+    {
+      "code": "SMITH_MACHINE_SPLIT_SQUAT",
+      "name": "Smith Machine Split Squat",
+      "category": "strength",
+      "movement_pattern": "unilateral_squat",
+      "equipment": "smith_machine",
+      "laterality": "unilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "quadriceps",
+        "glutes"
+      ]
+    },
+    {
+      "code": "STATIC_SPLIT_SQUAT",
+      "name": "Static Split Squat",
+      "category": "strength",
+      "movement_pattern": "unilateral_squat",
+      "equipment": "dumbbell_or_bodyweight",
+      "laterality": "unilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "quadriceps",
+        "glutes"
+      ]
+    },
+    {
+      "code": "LYING_LEG_CURL",
+      "name": "Lying Leg Curl",
+      "category": "strength",
+      "movement_pattern": "knee_flexion",
+      "equipment": "machine",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "hamstrings"
+      ]
+    },
+    {
+      "code": "SINGLE_LEG_CABLE_HAMSTRING_CURL",
+      "name": "Single-Leg Cable Hamstring Curl",
+      "category": "strength",
+      "movement_pattern": "knee_flexion",
+      "equipment": "cable",
+      "laterality": "unilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "hamstrings"
+      ]
+    },
+    {
+      "code": "SMITH_MACHINE_CALF_RAISE",
+      "name": "Smith Machine Calf Raise",
+      "category": "strength",
+      "movement_pattern": "plantar_flexion",
+      "equipment": "smith_machine",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "calves"
+      ]
+    },
+    {
+      "code": "SINGLE_LEG_DUMBBELL_CALF_RAISE",
+      "name": "Single-Leg Dumbbell Calf Raise",
+      "category": "strength",
+      "movement_pattern": "plantar_flexion",
+      "equipment": "dumbbell",
+      "laterality": "unilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "calves"
+      ]
+    },
+    {
+      "code": "SHORT_LEVER_COPENHAGEN_PLANK",
+      "name": "Short-Lever Copenhagen Plank",
+      "category": "core",
+      "movement_pattern": "anti_lateral_flexion",
+      "equipment": "bench",
+      "laterality": "unilateral",
+      "measurement_type": "duration",
+      "muscle_groups": [
+        "adductors",
+        "core"
+      ]
+    },
+    {
+      "code": "SIDE_PLANK",
+      "name": "Side Plank",
+      "category": "core",
+      "movement_pattern": "anti_lateral_flexion",
+      "equipment": "bodyweight",
+      "laterality": "unilateral",
+      "measurement_type": "duration",
+      "muscle_groups": [
+        "obliques",
+        "core"
+      ]
+    },
+    {
+      "code": "MACHINE_SHOULDER_PRESS",
+      "name": "Machine Shoulder Press",
+      "category": "strength",
+      "movement_pattern": "vertical_push",
+      "equipment": "machine",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "shoulders",
+        "triceps"
+      ]
+    },
+    {
+      "code": "LANDMINE_PRESS",
+      "name": "Landmine Press",
+      "category": "strength",
+      "movement_pattern": "diagonal_push",
+      "equipment": "landmine",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "shoulders",
+        "triceps"
+      ]
+    },
+    {
+      "code": "BENT_OVER_DUMBBELL_REVERSE_FLY",
+      "name": "Bent-Over Dumbbell Reverse Fly",
+      "category": "strength",
+      "movement_pattern": "horizontal_abduction",
+      "equipment": "dumbbell",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "rear_deltoids",
+        "upper_back"
+      ]
+    },
+    {
+      "code": "BAND_PULL_APART",
+      "name": "Band Pull-Apart",
+      "category": "mobility",
+      "movement_pattern": "horizontal_pull",
+      "equipment": "resistance_band",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "rear_deltoids",
+        "upper_back"
+      ]
+    },
+    {
+      "code": "GOBLET_SQUAT",
+      "name": "Goblet Squat",
+      "category": "strength",
+      "movement_pattern": "squat",
+      "equipment": "dumbbell_or_kettlebell",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "quadriceps",
+        "glutes"
+      ]
+    },
+    {
+      "code": "DUMBBELL_FRONT_SQUAT",
+      "name": "Dumbbell Front Squat",
+      "category": "strength",
+      "movement_pattern": "squat",
+      "equipment": "dumbbell",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "quadriceps",
+        "glutes"
+      ]
+    },
+    {
+      "code": "GLUTE_BRIDGE",
+      "name": "Glute Bridge",
+      "category": "strength",
+      "movement_pattern": "hip_extension",
+      "equipment": "bodyweight_or_dumbbell",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "glutes",
+        "hamstrings"
+      ]
+    },
+    {
+      "code": "STEP_UP",
+      "name": "Step-Up",
+      "category": "strength",
+      "movement_pattern": "unilateral_squat",
+      "equipment": "bench_or_box",
+      "laterality": "unilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "quadriceps",
+        "glutes"
+      ]
+    },
+    {
+      "code": "SPANISH_SQUAT",
+      "name": "Spanish Squat",
+      "category": "strength",
+      "movement_pattern": "knee_dominant",
+      "equipment": "resistance_band",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "quadriceps"
+      ]
+    },
+    {
+      "code": "HEEL_ELEVATED_GOBLET_SQUAT",
+      "name": "Heel-Elevated Goblet Squat",
+      "category": "strength",
+      "movement_pattern": "squat",
+      "equipment": "dumbbell_or_kettlebell",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "quadriceps",
+        "glutes"
+      ]
+    },
+    {
+      "code": "SEATED_SMITH_MACHINE_CALF_RAISE",
+      "name": "Seated Smith Machine Calf Raise",
+      "category": "strength",
+      "movement_pattern": "plantar_flexion_knee_flexed",
+      "equipment": "smith_machine_and_bench",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "soleus",
+        "calves"
+      ]
+    },
+    {
+      "code": "BENT_KNEE_SINGLE_LEG_CALF_RAISE",
+      "name": "Bent-Knee Single-Leg Calf Raise",
+      "category": "strength",
+      "movement_pattern": "plantar_flexion_knee_flexed",
+      "equipment": "bodyweight_or_dumbbell",
+      "laterality": "unilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "soleus",
+        "calves"
+      ]
+    },
+    {
+      "code": "LAT_PULLDOWN",
+      "name": "Lat Pulldown",
+      "category": "strength",
+      "movement_pattern": "vertical_pull",
+      "equipment": "lat_pulldown_machine",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "lats",
+        "biceps"
+      ]
+    },
+    {
+      "code": "SMITH_MACHINE_HIP_THRUST",
+      "name": "Smith Machine Hip Thrust",
+      "category": "strength",
+      "movement_pattern": "hip_extension",
+      "equipment": "smith_machine",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "glutes",
+        "hamstrings"
+      ]
+    },
+    {
+      "code": "BODYWEIGHT_HIP_HINGE",
+      "name": "Bodyweight Hip Hinge",
+      "category": "mobility",
+      "movement_pattern": "hip_hinge",
+      "equipment": "bodyweight",
+      "laterality": "bilateral",
+      "measurement_type": "reps",
+      "muscle_groups": [
+        "hamstrings",
+        "glutes"
+      ]
+    }
+  ],
+  "alternatives": [
+    [
+      "PULL_UPS",
+      "ASSISTED_PULL_UPS",
+      1,
+      "Use assistance when bodyweight repetitions are not yet achievable with target RIR."
+    ],
+    [
+      "PULL_UPS",
+      "LAT_PULLDOWN",
+      2,
+      "Use when pull-up station is unavailable or pull-ups are not suitable."
+    ],
+    [
+      "INCLINE_DUMBBELL_PRESS",
+      "INCLINE_CHEST_PRESS_MACHINE",
+      1,
+      "Machine alternative."
+    ],
+    [
+      "INCLINE_DUMBBELL_PRESS",
+      "SMITH_MACHINE_INCLINE_PRESS",
+      2,
+      "Smith machine alternative."
+    ],
+    [
+      "SINGLE_ARM_CABLE_ROW",
+      "CHEST_SUPPORTED_DUMBBELL_ROW",
+      1,
+      "Supported dumbbell row."
+    ],
+    [
+      "SINGLE_ARM_CABLE_ROW",
+      "SEATED_CABLE_ROW",
+      2,
+      "Bilateral cable row alternative."
+    ],
+    [
+      "SINGLE_ARM_LANDMINE_PRESS",
+      "HALF_KNEELING_SINGLE_ARM_CABLE_PRESS",
+      1,
+      "Cable press alternative."
+    ],
+    [
+      "SINGLE_ARM_LANDMINE_PRESS",
+      "SINGLE_ARM_DUMBBELL_SHOULDER_PRESS",
+      2,
+      "Dumbbell alternative."
+    ],
+    [
+      "DUMBBELL_LATERAL_RAISE",
+      "CABLE_LATERAL_RAISE",
+      1,
+      "Cable lateral raise."
+    ],
+    [
+      "DUMBBELL_LATERAL_RAISE",
+      "MACHINE_LATERAL_RAISE",
+      2,
+      "Machine lateral raise."
+    ],
+    [
+      "CABLE_EXTERNAL_ROTATION",
+      "BAND_EXTERNAL_ROTATION",
+      1,
+      "Band alternative."
+    ],
+    [
+      "CABLE_EXTERNAL_ROTATION",
+      "SIDE_LYING_DUMBBELL_EXTERNAL_ROTATION",
+      2,
+      "Light dumbbell alternative."
+    ],
+    [
+      "ROMANIAN_DEADLIFT",
+      "DUMBBELL_ROMANIAN_DEADLIFT",
+      1,
+      "Dumbbell hinge."
+    ],
+    [
+      "ROMANIAN_DEADLIFT",
+      "CABLE_PULL_THROUGH",
+      2,
+      "Cable hinge alternative."
+    ],
+    [
+      "BULGARIAN_SPLIT_SQUAT",
+      "SMITH_MACHINE_SPLIT_SQUAT",
+      1,
+      "Smith machine split squat."
+    ],
+    [
+      "BULGARIAN_SPLIT_SQUAT",
+      "STATIC_SPLIT_SQUAT",
+      2,
+      "Static split squat."
+    ],
+    [
+      "SEATED_LEG_CURL",
+      "LYING_LEG_CURL",
+      1,
+      "Lying leg curl."
+    ],
+    [
+      "SEATED_LEG_CURL",
+      "SINGLE_LEG_CABLE_HAMSTRING_CURL",
+      2,
+      "Single-leg cable curl."
+    ],
+    [
+      "STANDING_CALF_RAISE",
+      "SMITH_MACHINE_CALF_RAISE",
+      1,
+      "Smith machine calf raise."
+    ],
+    [
+      "STANDING_CALF_RAISE",
+      "SINGLE_LEG_DUMBBELL_CALF_RAISE",
+      2,
+      "Single-leg dumbbell calf raise."
+    ],
+    [
+      "COPENHAGEN_PLANK",
+      "SHORT_LEVER_COPENHAGEN_PLANK",
+      1,
+      "Short-lever regression."
+    ],
+    [
+      "COPENHAGEN_PLANK",
+      "SIDE_PLANK",
+      2,
+      "Alternative lateral core exercise."
+    ],
+    [
+      "ASSISTED_PULL_UPS",
+      "PULL_UPS",
+      1,
+      "Progress to unassisted pull-ups when appropriate."
+    ],
+    [
+      "ASSISTED_PULL_UPS",
+      "LAT_PULLDOWN",
+      2,
+      "Pulldown alternative."
+    ],
+    [
+      "SEATED_DUMBBELL_SHOULDER_PRESS",
+      "MACHINE_SHOULDER_PRESS",
+      1,
+      "Machine alternative."
+    ],
+    [
+      "SEATED_DUMBBELL_SHOULDER_PRESS",
+      "LANDMINE_PRESS",
+      2,
+      "Landmine alternative."
+    ],
+    [
+      "SINGLE_ARM_LAT_PULLDOWN",
+      "LAT_PULLDOWN",
+      1,
+      "Bilateral pulldown."
+    ],
+    [
+      "CHEST_SUPPORTED_ROW",
+      "SEATED_CABLE_ROW",
+      1,
+      "Cable row alternative."
+    ],
+    [
+      "REVERSE_CABLE_FLY",
+      "BENT_OVER_DUMBBELL_REVERSE_FLY",
+      1,
+      "Dumbbell reverse fly."
+    ],
+    [
+      "REVERSE_CABLE_FLY",
+      "BAND_PULL_APART",
+      2,
+      "Band alternative."
+    ],
+    [
+      "SMITH_MACHINE_SQUAT",
+      "GOBLET_SQUAT",
+      1,
+      "Goblet squat."
+    ],
+    [
+      "SMITH_MACHINE_SQUAT",
+      "DUMBBELL_FRONT_SQUAT",
+      2,
+      "Dumbbell squat alternative."
+    ],
+    [
+      "HIP_THRUST",
+      "GLUTE_BRIDGE",
+      1,
+      "Glute bridge."
+    ],
+    [
+      "HIP_THRUST",
+      "SMITH_MACHINE_HIP_THRUST",
+      2,
+      "Smith machine hip thrust."
+    ],
+    [
+      "REVERSE_LUNGE",
+      "STATIC_SPLIT_SQUAT",
+      1,
+      "Static split squat."
+    ],
+    [
+      "REVERSE_LUNGE",
+      "STEP_UP",
+      2,
+      "Step-up alternative."
+    ],
+    [
+      "FORTY_FIVE_DEGREE_BACK_EXTENSION",
+      "CABLE_PULL_THROUGH",
+      1,
+      "Cable hip hinge."
+    ],
+    [
+      "FORTY_FIVE_DEGREE_BACK_EXTENSION",
+      "BODYWEIGHT_HIP_HINGE",
+      2,
+      "Bodyweight hinge."
+    ],
+    [
+      "LEG_EXTENSION",
+      "SPANISH_SQUAT",
+      1,
+      "Spanish squat."
+    ],
+    [
+      "LEG_EXTENSION",
+      "HEEL_ELEVATED_GOBLET_SQUAT",
+      2,
+      "Heel-elevated squat."
+    ],
+    [
+      "SEATED_DUMBBELL_CALF_RAISE",
+      "SEATED_SMITH_MACHINE_CALF_RAISE",
+      1,
+      "Seated Smith machine calf raise."
+    ],
+    [
+      "SEATED_DUMBBELL_CALF_RAISE",
+      "BENT_KNEE_SINGLE_LEG_CALF_RAISE",
+      2,
+      "Bent-knee single-leg calf raise."
+    ]
+  ]
+}

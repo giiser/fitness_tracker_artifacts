@@ -1,0 +1,503 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/workout-import-1.0.json",
+  "title": "Fitness Tracker Workout Import",
+  "description": "A single completed or partial workout exported from ChatGPT for import into Fitness Tracker.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workout",
+    "exercises"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "workout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date",
+        "status"
+      ],
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "template_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "For example UPPER_A, LOWER_B, ENDURANCE."
+        },
+        "program_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": "BALANCED_UL_1"
+        },
+        "duration_minutes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "started_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "sleep_hours": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "energy_level": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 5
+        },
+        "body_weight_kg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "partial",
+            "cancelled"
+          ]
+        },
+        "training_phase": {
+          "enum": [
+            "normal",
+            "deload",
+            "recovery"
+          ],
+          "default": "normal"
+        },
+        "planned_volume_modifier": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "general_notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_log": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "exercises": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "exercise_code",
+          "sequence",
+          "sets"
+        ],
+        "properties": {
+          "exercise_code": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "phase": {
+            "enum": [
+              "warmup",
+              "main",
+              "cooldown",
+              "optional"
+            ],
+            "default": "main"
+          },
+          "prescription_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "substitution_for_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "superset_group": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "number",
+                "type",
+                "side"
+              ],
+              "properties": {
+                "number": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "type": {
+                  "enum": [
+                    "warmup",
+                    "working",
+                    "dropset",
+                    "backoff",
+                    "amrap",
+                    "timed"
+                  ]
+                },
+                "weight_kg": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "reps": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "duration_seconds": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "distance_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "rir": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "assistance_kg": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "side": {
+                  "enum": [
+                    "left",
+                    "right",
+                    "both",
+                    "alternating"
+                  ]
+                },
+                "notes": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "anyOf": [
+                {
+                  "required": [
+                    "weight_kg"
+                  ]
+                },
+                {
+                  "required": [
+                    "reps"
+                  ]
+                },
+                {
+                  "required": [
+                    "duration_seconds"
+                  ]
+                },
+                {
+                  "required": [
+                    "distance_m"
+                  ]
+                },
+                {
+                  "required": [
+                    "assistance_kg"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "cardio": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "activity_type"
+        ],
+        "properties": {
+          "activity_type": {
+            "enum": [
+              "swimming",
+              "cycling",
+              "running"
+            ]
+          },
+          "duration_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "distance_m": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "avg_heart_rate": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "max_heart_rate": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "avg_pace_seconds_per_km": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "avg_speed_kmh": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "elevation_gain_m": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "perceived_effort": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 10
+          },
+          "intensity_zone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "body_metrics": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "measured_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "weight_kg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "waist_cm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "body_fat_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "analysis": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "prompt_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "summary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "performance_score": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 10
+        },
+        "improvements": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "regressions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "recommendations": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "next_targets": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "training_notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "description"
+        ],
+        "properties": {
+          "category": {
+            "enum": [
+              "recovery",
+              "pain_discomfort",
+              "technique",
+              "energy",
+              "general"
+            ]
+          },
+          "severity": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 5
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
