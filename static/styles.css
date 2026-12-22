@@ -169,3 +169,65 @@ body { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
 .theme-switch input:focus-visible + .theme-switch-track { outline:3px solid rgba(37,99,235,.3); outline-offset:3px; }
 :root[data-theme="dark"] .theme-switch-track { background:#46536a; }
 :root[data-theme="dark"] .theme-switch input:checked + .theme-switch-track { background:#527fcf; }
+
+
+/* Accessible, localized recovery dialog for unfinished workout drafts. */
+.draft-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+  background: rgba(8, 13, 22, .62);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.draft-recovery-dialog {
+  width: min(100%, 520px);
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .28);
+}
+.draft-recovery-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 21px;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+}
+.draft-recovery-dialog p { margin: 0; }
+.draft-dialog-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 22px;
+}
+.draft-dialog-actions button {
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.25;
+}
+.draft-dialog-discard {
+  background: #fff0f0;
+  color: #b42318;
+}
+.draft-dialog-actions button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, .35);
+  outline-offset: 3px;
+}
+:root[data-theme="dark"] .draft-dialog-discard {
+  background: #48272d;
+  color: #ffaaa8;
+}
+@media (max-width: 480px) {
+  .draft-recovery-dialog { padding: 20px; }
+  .draft-dialog-actions { grid-template-columns: 1fr; }
+}
