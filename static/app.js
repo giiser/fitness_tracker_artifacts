@@ -103,7 +103,7 @@ async function openWorkout(code, sessionToEdit = null) {
     $("energy").value = "";
     $("bodyWeight").value = "";
     $("generalNotes").value = "";
-    const restoreExistingDraft = sessionToEdit ? false : shouldRestoreDraftOnOpen();
+    const restoreExistingDraft = sessionToEdit ? false : await shouldRestoreDraftOnOpen();
     renderWorkout();
     if (sessionToEdit) populateSessionForEdit(sessionToEdit);
     else if (restoreExistingDraft) restoreDraft();
@@ -413,7 +413,64 @@ function draftHasUserInput(draft) {
   return hasExerciseData || hasBodyweightOrAlternative || hasSessionData || hasNotes || hasCardioData;
 }
 
-function shouldRestoreDraftOnOpen() {
+function showDraftRecoveryDialog(templateName, savedDate) {
+  return new Promise(resolve => {
+    const dialog = $("draftRecoveryDialog");
+    const message = $("draftRecoveryMessage");
+    const restoreButton = $("restoreDraftBtn");
+    const discardButton = $("discardDraftBtn");
+    const previousFocus = document.activeElement;
+    const dateLabel = savedDate ? ` (${savedDate})` : "";
+
+    message.textContent = `Знайдено незавершену чернетку "${templateName}"${dateLabel}. Відновити збережені дані або почати нове тренування?`;
+    dialog.setAttribute("aria-hidden", "false");
+    show("draftRecoveryDialog");
+
+    let resolved = false;
+    const finish = shouldRestore => {
+      if (resolved) return;
+      resolved = true;
+      hide("draftRecoveryDialog");
+      dialog.setAttribute("aria-hidden", "true");
+      restoreButton.removeEventListener("click", onRestore);
+      discardButton.removeEventListener("click", onDiscard);
+      dialog.removeEventListener("click", onBackdropClick);
+      document.removeEventListener("keydown", onKeyDown);
+      if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
+      resolve(shouldRestore);
+    };
+
+    const onRestore = () => finish(true);
+    const onDiscard = () => finish(false);
+    const onBackdropClick = event => {
+      if (event.target === dialog) finish(true);
+    };
+    const onKeyDown = event => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        finish(true);
+      } else if (event.key === "Tab") {
+        const first = restoreButton;
+        const last = discardButton;
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    restoreButton.addEventListener("click", onRestore);
+    discardButton.addEventListener("click", onDiscard);
+    dialog.addEventListener("click", onBackdropClick);
+    document.addEventListener("keydown", onKeyDown);
+    restoreButton.focus();
+  });
+}
+
+async function shouldRestoreDraftOnOpen() {
   const raw = localStorage.getItem(activeDraftKey);
   if (!raw) {
     window.currentClientSessionId = uuid();
@@ -435,22 +492,14 @@ function shouldRestoreDraftOnOpen() {
     return false;
   }
 
-  const savedDate = draft.payload?.date;
-  const dateLabel = savedDate ? ` (${savedDate})` : "";
-  const startFresh = window.confirm(
-    `Знайдено незавершену чернетку "${currentTemplate.name}"${dateLabel}.\n\n` +
-    "OK — почати нове тренування та видалити чернетку.\n" +
-    "Cancel — відновити чернетку."
-  );
-
-  if (startFresh) {
+  const shouldRestore = await showDraftRecoveryDialog(currentTemplate.name, draft.payload?.date);
+  if (!shouldRestore) {
     localStorage.removeItem(activeDraftKey);
     window.currentClientSessionId = uuid();
     return false;
   }
   return true;
 }
-
 function restoreDraft() {
   const raw = localStorage.getItem(activeDraftKey);
   if (!raw) { window.currentClientSessionId = uuid(); return; }
