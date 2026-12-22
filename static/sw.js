@@ -1,4 +1,4 @@
-const CACHE = "fitness-pwa-v7";
+const CACHE = "fitness-pwa-v8";
 const SHELL = ["/", "/static/styles.css", "/static/app.js", "/manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));

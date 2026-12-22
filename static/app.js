@@ -103,8 +103,10 @@ async function openWorkout(code, sessionToEdit = null) {
     $("energy").value = "";
     $("bodyWeight").value = "";
     $("generalNotes").value = "";
+    const restoreExistingDraft = sessionToEdit ? false : shouldRestoreDraftOnOpen();
     renderWorkout();
-    if (sessionToEdit) populateSessionForEdit(sessionToEdit); else restoreDraft();
+    if (sessionToEdit) populateSessionForEdit(sessionToEdit);
+    else if (restoreExistingDraft) restoreDraft();
     $("finishBtn").textContent = editingSessionId ? "Зберегти зміни" : "Завершити тренування";
     $("workoutTitle").textContent = editingSessionId ? `${currentTemplate.name} · редагування` : currentTemplate.name;
     ["homeView","loginView","successView","historyView"].forEach(hide);
@@ -310,14 +312,14 @@ function renderCardio() {
       <label>Зона<select id="zone"><option value="">—</option><option value="zone_2">Zone 2</option><option value="easy">Easy</option><option value="interval">Intervals</option></select></label>
     </div>`;
   const rotation = $("rotationWeek");
-  const syncActivity = () => {
+  const syncActivity = (persist = true) => {
     const selected = rotations.find(x=>String(x.rotation_week)===rotation.value);
     if (selected) $("activityType").value = selected.activity_type;
-    saveDraft();
+    if (persist) saveDraft();
   };
-  rotation.addEventListener("change", syncActivity);
+  rotation.addEventListener("change", () => syncActivity());
   $("cardioForm").addEventListener("input", saveDraft);
-  syncActivity();
+  syncActivity(false);
 }
 
 function collectPayload() {
@@ -393,6 +395,62 @@ function saveDraft() {
   localStorage.setItem(activeDraftKey, JSON.stringify(meta));
   $("saveStatus").textContent = `Чернетку збережено · ${new Date().toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"})}`;
 }
+function draftHasUserInput(draft) {
+  const payload = draft?.payload || {};
+  const hasExerciseData = (payload.exercises || []).some(item => (item.sets || []).length > 0);
+  const hasBodyweightOrAlternative =
+    (draft?.bodyweight || []).some(Boolean) ||
+    (draft?.alternatives || []).some(Boolean);
+  const hasSessionData = [
+    payload.duration_minutes, payload.sleep_hours, payload.energy_level, payload.body_weight_kg
+  ].some(value => value !== null && value !== undefined && value !== "");
+  const hasNotes = Boolean(String(payload.general_notes || "").trim());
+  const cardioFields = ["duration_seconds", "distance_m", "avg_heart_rate", "max_heart_rate", "perceived_effort"];
+  const hasCardioData = (payload.cardio || []).some(item =>
+    cardioFields.some(field => item[field] !== null && item[field] !== undefined && item[field] !== "")
+      || Boolean(item.intensity_zone)
+  );
+  return hasExerciseData || hasBodyweightOrAlternative || hasSessionData || hasNotes || hasCardioData;
+}
+
+function shouldRestoreDraftOnOpen() {
+  const raw = localStorage.getItem(activeDraftKey);
+  if (!raw) {
+    window.currentClientSessionId = uuid();
+    return false;
+  }
+
+  let draft;
+  try {
+    draft = JSON.parse(raw);
+  } catch {
+    localStorage.removeItem(activeDraftKey);
+    window.currentClientSessionId = uuid();
+    return false;
+  }
+
+  if (!draftHasUserInput(draft)) {
+    localStorage.removeItem(activeDraftKey);
+    window.currentClientSessionId = uuid();
+    return false;
+  }
+
+  const savedDate = draft.payload?.date;
+  const dateLabel = savedDate ? ` (${savedDate})` : "";
+  const startFresh = window.confirm(
+    `Знайдено незавершену чернетку "${currentTemplate.name}"${dateLabel}.\n\n` +
+    "OK — почати нове тренування та видалити чернетку.\n" +
+    "Cancel — відновити чернетку."
+  );
+
+  if (startFresh) {
+    localStorage.removeItem(activeDraftKey);
+    window.currentClientSessionId = uuid();
+    return false;
+  }
+  return true;
+}
+
 function restoreDraft() {
   const raw = localStorage.getItem(activeDraftKey);
   if (!raw) { window.currentClientSessionId = uuid(); return; }
@@ -431,6 +489,7 @@ function restoreDraft() {
       $("avgHr").value=c.avg_heart_rate??""; $("maxHr").value=c.max_heart_rate??"";
       $("effort").value=c.perceived_effort??""; $("zone").value=c.intensity_zone??"";
     }
+    saveDraft();
   } catch { localStorage.removeItem(activeDraftKey); }
 }
 
