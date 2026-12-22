@@ -28,11 +28,11 @@ const api = async (url, options={}) => {
 };
 
 function showLogin() {
-  ["homeView","workoutView","successView"].forEach(hide);
+  ["homeView","workoutView","successView","historyView"].forEach(hide);
   show("loginView");
 }
 function showHome() {
-  ["loginView","workoutView","successView"].forEach(hide);
+  ["loginView","workoutView","successView","historyView"].forEach(hide);
   show("homeView");
 }
 function updateNetwork() {
@@ -86,7 +86,7 @@ async function openWorkout(code) {
     $("generalNotes").value = "";
     renderWorkout();
     restoreDraft();
-    ["homeView","loginView","successView"].forEach(hide);
+    ["homeView","loginView","successView","historyView"].forEach(hide);
     show("workoutView");
   } catch (e) { toast(e.message); }
 }
@@ -110,7 +110,8 @@ function renderWorkout() {
       <div class="exercise-top"><div><h2>${index+1}. ${escapeHtml(ex.exercise_name)}</h2><div class="prescription">Ціль: ${escapeHtml(target)}${rir}</div></div>${group}</div>
       <div class="focus">${escapeHtml(ex.equipment || "")}${ex.prescription_notes ? " · "+escapeHtml(ex.prescription_notes) : ""}</div>
       ${alternatives}
-      <div class="set-head"><span>№</span><span>${ex.measurement_type === "duration" ? "Час, с" : (ex.exercise_code === "ASSISTED_PULL_UPS" ? "Допомога, кг" : "Вага, кг")}</span><span>${ex.measurement_type === "duration" ? "Дод. вага" : "Повтори"}</span><span>RIR</span></div>
+      <label class="bodyweight-toggle"><input class="bodyweight-check" type="checkbox"> Виконую з власною вагою</label>
+      <div class="set-head"><span>№</span><div class="set-columns"><span>Вага</span><span>Повтори</span><span>RIR</span></div></div>
       <div class="sets"></div>
       <div class="set-actions"><button class="add-set" type="button">＋ Додати підхід</button><span class="rest-note">${ex.rest_seconds ? `Відпочинок ${Math.round(ex.rest_seconds/60*10)/10} хв` : ""}</span></div>`;
     const sets = card.querySelector(".sets");
@@ -123,6 +124,7 @@ function renderWorkout() {
     });
     card.querySelector(".alt-select")?.addEventListener("change", saveDraft);
     card.addEventListener("input", saveDraft);
+    card.addEventListener("change", saveDraft);
     list.appendChild(card);
   });
   if (currentTemplate.workout_type === "endurance") {
@@ -137,10 +139,15 @@ function makeSetRow(number, exercise) {
   const row = document.createElement("div");
   row.className = "set-row";
   const timed = exercise.measurement_type === "duration";
-  row.innerHTML = `<span class="set-num">${number}</span>
-    <input class="load" type="number" min="0" step="0.5" inputmode="decimal" placeholder="${timed ? "с" : "кг"}">
-    <input class="reps" type="number" min="0" step="1" inputmode="numeric" placeholder="${timed ? "кг" : "повт."}">
-    <select class="rir" aria-label="RIR"><option value="">—</option>${[0,1,2,3,4,5].map(x=>`<option value="${x}">${x}</option>`).join("")}</select>`;
+  const unilateral = exercise.laterality === "unilateral";
+  const sides = unilateral ? [{key:"left",label:"Ліва"},{key:"right",label:"Права"}] : [{key:"both",label:""}];
+  row.innerHTML = `<span class="set-num">${number}</span><div class="side-entries">${sides.map(side=>`
+    <div class="side-entry" data-side="${side.key}">
+      ${side.label ? `<span class="side-label">${side.label}</span>` : ""}
+      <input class="load" type="number" min="0" step="0.5" inputmode="decimal" placeholder="${timed ? "с" : "кг"}">
+      <input class="reps" type="number" min="0" step="1" inputmode="numeric" placeholder="${timed ? "кг" : "повт."}">
+      <select class="rir" aria-label="RIR"><option value="">—</option>${[0,1,2,3,4,5].map(x=>`<option value="${x}">${x}</option>`).join("")}</select>
+    </div>`).join("")}</div>`;
   return row;
 }
 function renderCardio() {
@@ -174,26 +181,29 @@ function collectPayload() {
     const original = templateData.exercises[index];
     const replacement = card.querySelector(".alt-select")?.value || "";
     const exerciseCode = replacement || original.exercise_code;
+    const bodyweight = card.querySelector(".bodyweight-check")?.checked || false;
     const sets = [];
     [...card.querySelectorAll(".set-row")].forEach((row, i) => {
-      const load = row.querySelector(".load").value;
-      const second = row.querySelector(".reps").value;
-      const rir = row.querySelector(".rir").value;
-      if (load === "" && second === "" && rir === "") return;
-      const timed = original.measurement_type === "duration";
-      const set = {number:i+1, type:timed ? "timed" : "working", side: original.laterality === "unilateral" ? "both" : "both"};
-      if (timed) {
-        if (load !== "") set.duration_seconds = Number(load);
-        if (second !== "") set.weight_kg = Number(second);
-      } else {
-        if (load !== "") {
-          if (original.exercise_code === "ASSISTED_PULL_UPS" && !replacement) set.assistance_kg = Number(load);
-          else set.weight_kg = Number(load);
+      [...row.querySelectorAll(".side-entry")].forEach(entry => {
+        const load = entry.querySelector(".load").value;
+        const second = entry.querySelector(".reps").value;
+        const rir = entry.querySelector(".rir").value;
+        if (load === "" && second === "" && rir === "") return;
+        const timed = original.measurement_type === "duration";
+        const set = {number:i+1, type:timed ? "timed" : "working", side:entry.dataset.side || "both", is_bodyweight:bodyweight};
+        if (timed) {
+          if (load !== "") set.duration_seconds = Number(load);
+          if (second !== "") set.weight_kg = Number(second);
+        } else {
+          if (load !== "") {
+            if (original.exercise_code === "ASSISTED_PULL_UPS" && !replacement) set.assistance_kg = Number(load);
+            else set.weight_kg = Number(load);
+          }
+          if (second !== "") set.reps = Number(second);
         }
-        if (second !== "") set.reps = Number(second);
-      }
-      if (rir !== "") set.rir = Number(rir);
-      sets.push(set);
+        if (rir !== "") set.rir = Number(rir);
+        sets.push(set);
+      });
     });
     if (sets.length) {
       exercises.push({
@@ -211,11 +221,7 @@ function collectPayload() {
   if (currentTemplate.workout_type === "endurance") {
     const duration = $("cardioDuration").value;
     const distance = $("cardioDistance").value;
-    const entry = {
-      activity_type:$("activityType").value,
-      intensity_zone:$("zone").value || null,
-      notes:`Rotation week ${$("rotationWeek").value}`
-    };
+    const entry = {activity_type:$("activityType").value,intensity_zone:$("zone").value || null,notes:`Rotation week ${$("rotationWeek").value}`};
     if (duration !== "") entry.duration_seconds = Number(duration)*60;
     if (distance !== "") entry.distance_m = Number(distance);
     if ($("avgHr").value !== "") entry.avg_heart_rate = Number($("avgHr").value);
@@ -225,16 +231,10 @@ function collectPayload() {
   }
   return {
     client_session_id: window.currentClientSessionId || (window.currentClientSessionId=uuid()),
-    template_code:currentTemplate.code,
-    date:$("workoutDate").value || today(),
-    duration_minutes:$("duration").value || null,
-    sleep_hours:$("sleep").value || null,
-    energy_level:$("energy").value || null,
-    body_weight_kg:$("bodyWeight").value || null,
-    general_notes:$("generalNotes").value || null,
-    status:"completed",
-    exercises,
-    cardio
+    template_code:currentTemplate.code,date:$("workoutDate").value || today(),
+    duration_minutes:$("duration").value || null,sleep_hours:$("sleep").value || null,
+    energy_level:$("energy").value || null,body_weight_kg:$("bodyWeight").value || null,
+    general_notes:$("generalNotes").value || null,status:"completed",exercises,cardio
   };
 }
 function saveDraft() {
@@ -242,50 +242,47 @@ function saveDraft() {
   const payload = collectPayload();
   const meta = {
     payload,
-    alternatives:[...$("exerciseList").querySelectorAll(".alt-select")].map(x=>x.value)
+    alternatives:[...$("exerciseList").querySelectorAll(".alt-select")].map(x=>x.value),
+    bodyweight:[...$("exerciseList").querySelectorAll(".bodyweight-check")].map(x=>x.checked)
   };
   localStorage.setItem(activeDraftKey, JSON.stringify(meta));
-  $("saveStatus").textContent = "Чернетка збережена на цьому iPhone.";
+  $("saveStatus").textContent = `Чернетку збережено · ${new Date().toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"})}`;
 }
 function restoreDraft() {
   const raw = localStorage.getItem(activeDraftKey);
   if (!raw) { window.currentClientSessionId = uuid(); return; }
   try {
-    const draft = JSON.parse(raw);
-    const p = draft.payload || {};
+    const draft = JSON.parse(raw), p = draft.payload || {};
     window.currentClientSessionId = p.client_session_id || uuid();
-    $("workoutDate").value = p.date || today();
-    $("duration").value = p.duration_minutes ?? "";
-    $("sleep").value = p.sleep_hours ?? "";
-    $("energy").value = p.energy_level ?? "";
-    $("bodyWeight").value = p.body_weight_kg ?? "";
-    $("generalNotes").value = p.general_notes || "";
+    $("workoutDate").value = p.date || today(); $("duration").value = p.duration_minutes ?? "";
+    $("sleep").value = p.sleep_hours ?? ""; $("energy").value = p.energy_level ?? "";
+    $("bodyWeight").value = p.body_weight_kg ?? ""; $("generalNotes").value = p.general_notes || "";
     (p.exercises || []).forEach(item => {
-      const card = [...$("exerciseList").querySelectorAll(".exercise-card")].find(c => {
-        const original = templateData.exercises.find(e=>e.prescription_code===item.prescription_code || e.exercise_code===item.substitution_for_code || e.exercise_code===item.exercise_code);
-        return original && c.dataset.exerciseCode === original.exercise_code;
-      });
+      const idx = templateData.exercises.findIndex(e=>e.prescription_code===item.prescription_code || e.exercise_code===item.substitution_for_code || e.exercise_code===item.exercise_code);
+      const card = [...$("exerciseList").querySelectorAll(".exercise-card")][idx];
       if (!card) return;
-      if (item.substitution_for_code) card.querySelector(".alt-select").value = item.exercise_code;
-      const rows = [...card.querySelectorAll(".set-row")];
-      item.sets.forEach((set,i)=>{
-        if (!rows[i]) card.querySelector(".add-set").click();
-        const row = card.querySelectorAll(".set-row")[i];
+      if (item.substitution_for_code && card.querySelector(".alt-select")) card.querySelector(".alt-select").value = item.exercise_code;
+      card.querySelector(".bodyweight-check").checked = item.sets?.some(x=>x.is_bodyweight) || draft.bodyweight?.[idx] || false;
+      item.sets.forEach(set=>{
+        const rowIndex = Math.max(0, Number(set.number || 1)-1);
+        let row = card.querySelectorAll(".set-row")[rowIndex];
+        while (!row) { card.querySelector(".add-set").click(); row = card.querySelectorAll(".set-row")[rowIndex]; }
+        const entries = set.side === "both" && row.querySelectorAll(".side-entry").length === 2
+          ? [...row.querySelectorAll(".side-entry")]
+          : [row.querySelector(`.side-entry[data-side="${set.side || "both"}"]`) || row.querySelector(".side-entry")];
         const timed = set.duration_seconds != null;
-        row.querySelector(".load").value = timed ? (set.duration_seconds ?? "") : (set.weight_kg ?? "");
-        row.querySelector(".reps").value = timed ? (set.weight_kg ?? "") : (set.reps ?? "");
-        row.querySelector(".rir").value = set.rir ?? "";
+        entries.filter(Boolean).forEach(entry=>{
+          entry.querySelector(".load").value = timed ? (set.duration_seconds ?? "") : (set.assistance_kg ?? set.weight_kg ?? "");
+          entry.querySelector(".reps").value = timed ? (set.weight_kg ?? "") : (set.reps ?? "");
+          entry.querySelector(".rir").value = set.rir ?? "";
+        });
       });
     });
     if (p.cardio?.length && currentTemplate.workout_type === "endurance") {
-      const c = p.cardio[0];
-      $("activityType").value = c.activity_type || "swimming";
-      $("cardioDuration").value = c.duration_seconds ? c.duration_seconds/60 : "";
-      $("cardioDistance").value = c.distance_m ?? "";
-      $("avgHr").value = c.avg_heart_rate ?? "";
-      $("maxHr").value = c.max_heart_rate ?? "";
-      $("effort").value = c.perceived_effort ?? "";
-      $("zone").value = c.intensity_zone ?? "";
+      const c=p.cardio[0]; $("activityType").value=c.activity_type||"swimming";
+      $("cardioDuration").value=c.duration_seconds?c.duration_seconds/60:""; $("cardioDistance").value=c.distance_m??"";
+      $("avgHr").value=c.avg_heart_rate??""; $("maxHr").value=c.max_heart_rate??"";
+      $("effort").value=c.perceived_effort??""; $("zone").value=c.intensity_zone??"";
     }
   } catch { localStorage.removeItem(activeDraftKey); }
 }
@@ -341,6 +338,24 @@ async function syncPending() {
   localStorage.setItem("fitness-pending", JSON.stringify(remaining));
   if (queue.length && !remaining.length) toast("Офлайн-тренування синхронізовано.");
 }
+async function openHistory() {
+  try {
+    const sessions = await api("/api/sessions");
+    const list = $("historyList"); list.innerHTML = "";
+    if (!sessions.length) list.innerHTML = '<div class="panel muted">Збережених тренувань поки немає.</div>';
+    sessions.forEach(s => {
+      const card = document.createElement("article"); card.className = "history-card";
+      const dateLabel = new Date(`${s.workout_date}T12:00:00`).toLocaleDateString("uk-UA",{day:"2-digit",month:"long",year:"numeric"});
+      const groups = {};
+      (s.exercises||[]).forEach(e=>{ if(!groups[e.sequence]) groups[e.sequence]={name:e.exercise_name,sets:[]}; if(e.set_number!=null) groups[e.sequence].sets.push(e); });
+      const details = Object.values(groups).map(e=>`<div class="history-exercise"><strong>${escapeHtml(e.name)}</strong><div>${e.sets.map(x=>`${x.side==='left'?'ліва':x.side==='right'?'права':'підхід'}: ${x.is_bodyweight?'власна вага':(x.weight_kg!=null?`${x.weight_kg} кг`:x.assistance_kg!=null?`допомога ${x.assistance_kg} кг`:"—")} × ${x.reps??(x.duration_seconds!=null?`${x.duration_seconds} с`:"—")} · RIR ${x.rir??"—"}`).join("<br>")}</div></div>`).join("");
+      card.innerHTML = `<div class="history-head"><div><strong>${escapeHtml(s.template_name)}</strong><div class="muted">${dateLabel} · ${s.duration_minutes??"—"} хв</div></div><span class="history-status">${s.status==='partial'?'Часткове':'Завершено'}</span></div><details><summary>Переглянути вправи</summary>${details||'<p class="muted">Дані вправ відсутні.</p>'}${s.general_notes?`<p class="muted">${escapeHtml(s.general_notes)}</p>`:""}</details>`;
+      list.appendChild(card);
+    });
+    ["homeView","workoutView","loginView","successView"].forEach(hide); show("historyView");
+  } catch(e) { toast(e.message); }
+}
+
 $("loginForm").addEventListener("submit", async e=>{
   e.preventDefault(); $("loginError").textContent="";
   try { await api("/api/login",{method:"POST",body:JSON.stringify({password:$("password").value})}); $("password").value=""; await loadHome(); }
@@ -351,6 +366,8 @@ $("backBtn").addEventListener("click",()=>{saveDraft();loadHome();});
 $("saveDraftBtn").addEventListener("click",()=>{saveDraft();toast("Чернетку збережено.");});
 $("finishBtn").addEventListener("click",submitWorkout);
 $("newWorkoutBtn").addEventListener("click",loadHome);
+$("historyBtn").addEventListener("click",openHistory);
+$("historyBackBtn").addEventListener("click",loadHome);
 $("workoutView").addEventListener("input",e=>{if(e.target.closest(".session-meta")||e.target.id==="generalNotes")saveDraft();});
-$("workoutView").addEventListener("change",e=>{if(e.target.closest(".session-meta"))saveDraft();});
+$("workoutView").addEventListener("change",e=>{if(e.target.closest(".session-meta")||e.target.closest(".exercise-card")||e.target.id==="generalNotes")saveDraft();});
 boot();

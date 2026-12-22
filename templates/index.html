@@ -36,6 +36,7 @@
         <p class="muted">Обери план. Записи зберігаються автоматично на цьому пристрої.</p>
       </div>
       <div id="templateList" class="template-list"></div>
+      <button id="historyBtn" class="secondary history-open" type="button">Історія тренувань</button>
       <button id="logoutBtn" class="quiet">Вийти</button>
     </section>
 
@@ -69,6 +70,12 @@
         </div>
         <p id="saveStatus" class="muted small">Чернетка зберігається автоматично на цьому iPhone.</p>
       </section>
+    </section>
+
+    <section id="historyView" class="hidden">
+      <button id="historyBackBtn" class="back" type="button">← До списку тренувань</button>
+      <div class="intro"><div class="eyebrow">TRAINING HISTORY</div><h1>Історія тренувань</h1><p class="muted">Збережені тренування доступні лише для перегляду.</p></div>
+      <div id="historyList"></div>
     </section>
 
     <section id="successView" class="panel hidden">

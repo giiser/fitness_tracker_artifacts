@@ -208,6 +208,40 @@ def template_detail(template_code):
         })
 
 
+@app.get("/api/sessions")
+@require_login
+def sessions_history():
+    """Read-only list of saved training sessions and their exercise sets."""
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("""
+            SELECT ws.id, ws.workout_date, ws.duration_minutes, ws.sleep_hours,
+                   ws.energy_level, ws.body_weight_kg, ws.status, ws.general_notes,
+                   wt.name AS template_name, wt.workout_type
+            FROM workout_sessions ws
+            JOIN workout_templates wt ON wt.id = ws.template_id
+            WHERE ws.status IN ('completed', 'partial')
+            ORDER BY ws.workout_date DESC, ws.imported_at DESC
+            LIMIT 100
+        """)
+        sessions = cur.fetchall()
+        for item in sessions:
+            cur.execute("""
+                SELECT ec.name AS exercise_name, ec.code AS exercise_code,
+                       se.sequence, se.is_substitution,
+                       es.set_number, es.weight_kg, es.reps, es.duration_seconds,
+                       es.rir, es.assistance_kg, es.side, es.is_bodyweight
+                FROM session_exercises se
+                JOIN exercise_catalog ec ON ec.id = se.exercise_id
+                LEFT JOIN exercise_sets es ON es.session_exercise_id = se.id
+                WHERE se.session_id = %s
+                ORDER BY se.sequence, es.set_number,
+                         CASE es.side WHEN 'left' THEN 1 WHEN 'right' THEN 2 ELSE 0 END
+            """, (item['id'],))
+            item['exercises'] = cur.fetchall()
+            item['id'] = str(item['id'])
+        return jsonify(sessions)
+
+
 @app.get("/api/history/<exercise_code>")
 @require_login
 def exercise_history(exercise_code):
@@ -356,6 +390,7 @@ def create_session():
                     assistance = as_float(set_item.get("assistance_kg"), "Допомога", 0, 1000)
                     rir = as_float(set_item.get("rir"), "RIR", 0, 10)
                     side = set_item.get("side", "both")
+                    is_bodyweight = bool(set_item.get("is_bodyweight", False))
                     if side not in ("left", "right", "both", "alternating"):
                         raise ValueError("Некоректна сторона для підходу.")
                     set_type = set_item.get("type") or ("timed" if duration_seconds is not None else "working")
@@ -368,13 +403,14 @@ def create_session():
                         """
                         INSERT INTO exercise_sets (
                             session_exercise_id, set_number, set_type, weight_kg,
-                            reps, duration_seconds, distance_m, rir, assistance_kg, side, notes
-                        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                            reps, duration_seconds, distance_m, rir, assistance_kg, side, notes,
+                            is_bodyweight
+                        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                         """,
                         (
                             session_exercise_id, number, set_type, weight, reps,
                             duration_seconds, distance_m, rir, assistance, side,
-                            set_item.get("notes"),
+                            set_item.get("notes"), is_bodyweight,
                         ),
                     )
 

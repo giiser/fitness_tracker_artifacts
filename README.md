@@ -103,3 +103,16 @@ If a body-metrics object has no `measured_at`, the importer stores its measureme
 - Для встановлення PWA на iPhone потрібен HTTPS-домен. Локальний `127.0.0.1` працює лише на Mac.
 - Після першого тесту перевіримо збереження в Neon, перш ніж налаштовувати постійний доступ з iPhone.
 - Деякі вправи на одну руку наразі зберігаються як один запис із повтореннями на обидві сторони. Окремий облік лівої та правої сторони додамо після тестування базового потоку.
+
+## Update v2 — bodyweight, unilateral sets, history
+
+Before deploying this version, run `migration_v2.sql` once in the Neon SQL Editor.
+It adds `exercise_sets.is_bodyweight` and preserves all existing workout data.
+
+This update adds:
+- A per-exercise bodyweight checkbox. Optional external load can still be entered for weighted pull-ups/dips.
+- Separate left/right weight, reps and RIR inputs for unilateral exercises. Each side is stored as its own set row.
+- Automatic local draft saving on both input and change events, including bodyweight toggles.
+- A read-only training history view for the latest 100 completed/partial sessions.
+
+The history is view-only. Existing saved sessions are not editable or deleted.
