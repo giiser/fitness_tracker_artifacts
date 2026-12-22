@@ -90,3 +90,69 @@ body { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
   -webkit-font-feature-settings: "liga";
   -webkit-font-smoothing: antialiased;
 }
+
+
+/* v6: user-selectable dark theme. Preference is stored locally per device. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #edf2fb;
+  --muted: #a4afc2;
+  --line: #303b4e;
+  --bg: #0b1220;
+  --card: #151f30;
+  --accent: #82aaff;
+  --green: #5bd6a0;
+}
+:root[data-theme="dark"] body { background:var(--bg); color:var(--ink); }
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .template-card,
+:root[data-theme="dark"] .exercise-card,
+:root[data-theme="dark"] .history-card { background:var(--card); border-color:var(--line); box-shadow:0 2px 12px rgba(0,0,0,.16); color:var(--ink); }
+:root[data-theme="dark"] .template-card { color:var(--ink); }
+:root[data-theme="dark"] .template-card span,
+:root[data-theme="dark"] .muted,
+:root[data-theme="dark"] .prescription,
+:root[data-theme="dark"] .focus,
+:root[data-theme="dark"] .rest-note,
+:root[data-theme="dark"] .set-num,
+:root[data-theme="dark"] .set-head,
+:root[data-theme="dark"] .side-label { color:var(--muted); }
+:root[data-theme="dark"] label { color:#c2ccda; }
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea { background:#0e1726; color:var(--ink); border-color:#46536a; color-scheme:dark; }
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder { color:#8491a5; }
+:root[data-theme="dark"] input:focus,
+:root[data-theme="dark"] select:focus,
+:root[data-theme="dark"] textarea:focus { border-color:#82aaff; box-shadow:0 0 0 3px rgba(130,170,255,.16); }
+:root[data-theme="dark"] .bottom-nav { background:rgba(15,23,38,.96); border-color:var(--line); box-shadow:0 -4px 18px rgba(0,0,0,.25); }
+:root[data-theme="dark"] .bottom-nav button { color:#a4afc2; }
+:root[data-theme="dark"] .bottom-nav button.active { color:#9bbaff; }
+:root[data-theme="dark"] .secondary { background:#233653; color:#b9d0ff; }
+:root[data-theme="dark"] .quiet,
+:root[data-theme="dark"] .back { color:var(--muted); }
+:root[data-theme="dark"] .add-set { background:#263246; color:#d5deeb; }
+:root[data-theme="dark"] .group-pill { background:#263653; color:#c3d3ff; }
+:root[data-theme="dark"] .history-status { background:#173b32; color:#83e0b5; }
+:root[data-theme="dark"] .history-card details,
+:root[data-theme="dark"] .history-exercise,
+:root[data-theme="dark"] .set-row { border-color:#2b3749; }
+:root[data-theme="dark"] .danger { background:#48272d; color:#ffaaa8; }
+:root[data-theme="dark"] .offline-banner { background:#49351e; color:#ffd09a; }
+:root[data-theme="dark"] .toast { background:#e7edf7; color:#101827; }
+:root[data-theme="dark"] .focus-visible,
+:root[data-theme="dark"] button:focus-visible { outline-color:#82aaff; }
+.settings-panel { padding:18px; }
+.setting-row { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.setting-copy strong { display:block; font-size:15px; margin-bottom:4px; }
+.setting-copy .muted { display:block; max-width:280px; }
+.theme-switch { display:inline-flex; align-items:center; flex:0 0 auto; cursor:pointer; }
+.theme-switch input { position:absolute; opacity:0; width:1px; height:1px; min-height:1px; margin:0; }
+.theme-switch-track { width:52px; height:30px; border-radius:99px; background:#d0d5dd; padding:3px; display:flex; align-items:center; transition:background .18s ease; }
+.theme-switch-thumb { width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px #0003; transform:translateX(0); transition:transform .18s ease; }
+.theme-switch input:checked + .theme-switch-track { background:#2563eb; }
+.theme-switch input:checked + .theme-switch-track .theme-switch-thumb { transform:translateX(22px); }
+.theme-switch input:focus-visible + .theme-switch-track { outline:3px solid rgba(37,99,235,.3); outline-offset:3px; }
+:root[data-theme="dark"] .theme-switch-track { background:#46536a; }
+:root[data-theme="dark"] .theme-switch input:checked + .theme-switch-track { background:#527fcf; }

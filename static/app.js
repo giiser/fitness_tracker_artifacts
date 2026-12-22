@@ -5,6 +5,19 @@ let activeDraftKey = null;
 let templatesCache = [];
 let editingSessionId = null;
 
+
+function applyTheme(theme, persist = true) {
+  const selected = theme === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = selected;
+  const toggle = $("themeToggle");
+  if (toggle) toggle.checked = selected === "dark";
+  const meta = $("themeColorMeta");
+  if (meta) meta.setAttribute("content", selected === "dark" ? "#0b1220" : "#111827");
+  if (persist) {
+    try { localStorage.setItem("fitness-theme", selected); } catch (_) {}
+  }
+}
+
 const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -49,6 +62,7 @@ window.addEventListener("online", () => { updateNetwork(); syncPending(); });
 window.addEventListener("offline", updateNetwork);
 
 async function boot() {
+  applyTheme(document.documentElement.dataset.theme || "light", false);
   updateNetwork();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});
   try {
@@ -487,6 +501,7 @@ $("loginForm").addEventListener("submit", async e=>{
   catch(err){$("loginError").textContent=err.message;}
 });
 $("logoutBtn").addEventListener("click", async()=>{await api("/api/logout",{method:"POST",body:"{}"});showLogin();});
+$("themeToggle").addEventListener("change", e=>applyTheme(e.target.checked ? "dark" : "light"));
 $("navTemplates").addEventListener("click",loadHome);
 $("navHistory").addEventListener("click",openHistory);
 $("navSettings").addEventListener("click",()=>{["homeView","workoutView","historyView","successView","loginView"].forEach(hide);show("settingsView");updateBottomNav("settings");});
