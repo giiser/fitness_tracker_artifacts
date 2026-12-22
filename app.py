@@ -229,11 +229,13 @@ def sessions_history():
             item["workout_date"] = item["workout_date"].isoformat() if item.get("workout_date") else None
             cur.execute("""
                 SELECT se.id AS session_exercise_id, ec.name AS exercise_name, ec.code AS exercise_code,
+                       base_ec.code AS substitution_for_code,
                        se.sequence, se.is_substitution, se.substituted_for_exercise_id,
                        es.set_number, es.weight_kg, es.reps, es.duration_seconds,
                        es.rir, es.assistance_kg, es.side, es.is_bodyweight
                 FROM session_exercises se
                 JOIN exercise_catalog ec ON ec.id = se.exercise_id
+                LEFT JOIN exercise_catalog base_ec ON base_ec.id = se.substituted_for_exercise_id
                 LEFT JOIN exercise_sets es ON es.session_exercise_id = se.id
                 WHERE se.session_id = %s
                 ORDER BY se.sequence, es.set_number,
@@ -245,7 +247,8 @@ def sessions_history():
                 key = str(row["session_exercise_id"])
                 if key not in grouped:
                     grouped[key] = {"exercise_name":row["exercise_name"],"exercise_code":row["exercise_code"],
-                                    "sequence":row["sequence"],"is_substitution":row["is_substitution"],"sets":[]}
+                                    "sequence":row["sequence"],"is_substitution":row["is_substitution"],
+                                    "substitution_for_code":row["substitution_for_code"],"sets":[]}
                 if row["set_number"] is not None:
                     grouped[key]["sets"].append({k:row[k] for k in ("set_number","weight_kg","reps","duration_seconds","rir","assistance_kg","side","is_bodyweight")})
             item['exercises'] = list(grouped.values())

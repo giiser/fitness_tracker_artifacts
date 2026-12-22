@@ -200,11 +200,17 @@ function populateSessionForEdit(session) {
 
   const cards = [...$("exerciseList").querySelectorAll(".exercise-card")];
   (session.exercises || []).forEach(item => {
-    let index = Number(item.sequence) - 1;
-    if (!Number.isInteger(index) || index < 0 || !cards[index]) {
+    // History sequence numbers include warm-up prescriptions, while the editor
+    // renders only main exercises. Resolve the card by its original exercise code.
+    const originalCode = item.substitution_for_code || item.exercise_code;
+    let index = templateData.exercises.findIndex(ex =>
+      ex.exercise_code === originalCode ||
+      (ex.alternatives || []).some(alt => alt.code === originalCode)
+    );
+    if (index < 0) {
+      // Compatibility fallback for older history payloads.
       index = templateData.exercises.findIndex(ex =>
-        ex.exercise_code === item.exercise_code ||
-        (ex.alternatives || []).some(alt => alt.code === item.exercise_code)
+        Number(ex.sequence) === Number(item.sequence)
       );
     }
     const card = cards[index];
@@ -216,7 +222,9 @@ function populateSessionForEdit(session) {
       card.querySelector(".alt-select").value = alternative.code;
       card.querySelector(".alt-select").dispatchEvent(new Event("change", { bubbles: true }));
     }
-    card.querySelector(".bodyweight-check").checked = (item.sets || []).some(set => set.is_bodyweight);
+
+    card.querySelector(".bodyweight-check").checked =
+      (item.sets || []).some(set => set.is_bodyweight) || false;
 
     (item.sets || []).forEach(set => {
       const rowIndex = Math.max(0, Number(set.set_number ?? set.number ?? 1) - 1);
@@ -225,14 +233,25 @@ function populateSessionForEdit(session) {
         card.querySelector(".add-set").click();
         row = card.querySelectorAll(".set-row")[rowIndex];
       }
+
       const side = set.side || "both";
       let entry = row.querySelector(`.side-entry[data-side="${side}"]`);
-      if (!entry) entry = row.querySelector(".side-entry");
+      if (!entry && side === "both") entry = row.querySelector(".side-entry");
       if (!entry) return;
+
       const timed = set.duration_seconds != null;
-      entry.querySelector(".load").value = timed ? (set.duration_seconds ?? "") : (set.assistance_kg ?? set.weight_kg ?? "");
-      entry.querySelector(".reps").value = timed ? (set.weight_kg ?? "") : (set.reps ?? "");
-      entry.querySelector(".rir").value = set.rir ?? "";
+      entry.querySelector(".load").value = timed
+        ? (set.duration_seconds ?? "")
+        : (set.assistance_kg ?? set.weight_kg ?? "");
+      entry.querySelector(".reps").value = timed
+        ? (set.weight_kg ?? "")
+        : (set.reps ?? "");
+
+      const rir = set.rir;
+      entry.querySelector(".rir").value =
+        rir === null || rir === undefined || rir === ""
+          ? ""
+          : String(Number(rir));
     });
   });
 
