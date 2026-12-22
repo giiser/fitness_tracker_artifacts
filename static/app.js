@@ -436,8 +436,8 @@ function handleNewWorkoutStart() {
   const savedDate = draft.payload?.date;
   const dateLabel = savedDate ? ` (${savedDate})` : "";
   const startFresh = window.confirm(
-    `Знайдено незавершену чернетку "${currentTemplate.name}"${dateLabel}.\\n\\n` +
-    "OK — почати нове тренування та видалити чернетку.\\n" +
+    `Знайдено незавершену чернетку "${currentTemplate.name}"${dateLabel}.\n\n` +
+    "OK — почати нове тренування та видалити чернетку.\n" +
     "Cancel — відновити чернетку."
   );
 
