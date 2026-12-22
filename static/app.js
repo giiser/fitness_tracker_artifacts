@@ -5,19 +5,6 @@ let activeDraftKey = null;
 let templatesCache = [];
 let editingSessionId = null;
 
-
-function applyTheme(theme, persist = true) {
-  const selected = theme === "dark" ? "dark" : "light";
-  document.documentElement.dataset.theme = selected;
-  const toggle = $("themeToggle");
-  if (toggle) toggle.checked = selected === "dark";
-  const meta = $("themeColorMeta");
-  if (meta) meta.setAttribute("content", selected === "dark" ? "#0b1220" : "#111827");
-  if (persist) {
-    try { localStorage.setItem("fitness-theme", selected); } catch (_) {}
-  }
-}
-
 const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -62,7 +49,6 @@ window.addEventListener("online", () => { updateNetwork(); syncPending(); });
 window.addEventListener("offline", updateNetwork);
 
 async function boot() {
-  applyTheme(document.documentElement.dataset.theme || "light", false);
   updateNetwork();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});
   try {
@@ -133,9 +119,10 @@ function renderWorkout() {
       <div class="focus">${escapeHtml(ex.equipment || "")}${ex.prescription_notes ? " · "+escapeHtml(ex.prescription_notes) : ""}</div>
       ${alternatives}
       <label class="bodyweight-toggle"><input class="bodyweight-check" type="checkbox"> Виконую з власною вагою</label>
-      <div class="set-head"><span>№</span><div class="set-columns"><span>Вага</span><span>Повтори</span><span>RIR</span></div></div>
+      <div class="set-head">${setHeaderMarkup(ex)}</div>
       <div class="sets"></div>
       <div class="set-actions"><button class="add-set" type="button">＋ Додати підхід</button><span class="rest-note">${ex.rest_seconds ? `Відпочинок ${Math.round(ex.rest_seconds/60*10)/10} хв` : ""}</span></div>`;
+    card.querySelector(".bodyweight-toggle").hidden = ex.measurement_type === "duration";
     const sets = card.querySelector(".sets");
     const count = ex.planned_sets || 1;
     for (let n=1;n<=count;n++) sets.appendChild(makeSetRow(n, ex));
@@ -147,6 +134,8 @@ function renderWorkout() {
     card.querySelector(".alt-select")?.addEventListener("change", () => {
       const previous = [...card.querySelectorAll(".set-row")].map(readSetRowValues);
       const selected = getSelectedExercise(card, ex);
+      card.querySelector(".set-head").innerHTML = setHeaderMarkup(selected);
+      card.querySelector(".bodyweight-toggle").hidden = selected.measurement_type === "duration";
       card.querySelectorAll(".set-row").forEach((row, i) => {
         const old = previous[i] || {};
         const unilateral = selected.laterality === "unilateral";
@@ -170,13 +159,19 @@ function renderWorkout() {
     $("cardioForm").innerHTML = "";
   }
 }
+function setHeaderMarkup(exercise) {
+  const timed = exercise.measurement_type === "duration";
+  return `<span>№</span><div class="set-columns${timed ? " timed-columns" : ""}">${timed ? "<span>Тривалість, сек</span>" : "<span>Вага, кг</span><span>Повтори</span><span>RIR</span>"}</div>`;
+}
 function sideMarkup(unilateral, timed) {
   const sides = unilateral ? [{key:"left",label:"Ліва"},{key:"right",label:"Права"}] : [{key:"both",label:""}];
-  return sides.map(side=>`<div class="side-entry" data-side="${side.key}">${side.label ? `<span class="side-label">${side.label}</span>` : ""}<input class="load" type="number" min="0" step="0.5" inputmode="decimal" placeholder="${timed ? "с" : "кг"}"><input class="reps" type="number" min="0" step="1" inputmode="numeric" placeholder="${timed ? "кг" : "повт."}"><select class="rir" aria-label="RIR"><option value="">—</option>${[0,1,2,3,4,5].map(x=>`<option value="${x}">${x}</option>`).join("")}</select></div>`).join("");
+  return sides.map(side=>`<div class="side-entry${timed ? " timed-entry" : ""}" data-side="${side.key}">${side.label ? `<span class="side-label">${side.label}</span>` : ""}<input class="load" type="number" min="0" step="${timed ? "1" : "0.5"}" inputmode="numeric" placeholder="${timed ? "сек" : "кг"}">${timed ? "" : `<input class="reps" type="number" min="0" step="1" inputmode="numeric" placeholder="повт."><select class="rir" aria-label="RIR"><option value="">—</option>${[0,1,2,3,4,5].map(x=>`<option value="${x}">${x}</option>`).join("")}</select>`}</div>`).join("");
 }
 function makeSetRow(number, exercise) {
   const row = document.createElement("div"); row.className = "set-row";
-  row.innerHTML = `<span class="set-num">${number}</span><div class="side-entries">${sideMarkup(exercise.laterality === "unilateral", exercise.measurement_type === "duration")}</div>`;
+  const timed = exercise.measurement_type === "duration";
+  row.classList.toggle("timed-row", timed);
+  row.innerHTML = `<span class="set-num">${number}</span><div class="side-entries">${sideMarkup(exercise.laterality === "unilateral", timed)}</div>`;
   return row;
 }
 function getSelectedExercise(card, original) {
@@ -186,14 +181,21 @@ function getSelectedExercise(card, original) {
 function readSetRowValues(row) {
   const values = {};
   row.querySelectorAll(".side-entry").forEach(entry=>{
-    values[entry.dataset.side] = {load:entry.querySelector(".load").value,reps:entry.querySelector(".reps").value,rir:entry.querySelector(".rir").value};
+    values[entry.dataset.side] = {
+      load:entry.querySelector(".load")?.value ?? "",
+      reps:entry.querySelector(".reps")?.value ?? "",
+      rir:entry.querySelector(".rir")?.value ?? ""
+    };
   });
   return values;
 }
 function applySetRowValues(row, values) {
   Object.entries(values || {}).forEach(([side,v])=>{
     const entry=row.querySelector(`.side-entry[data-side="${side}"]`); if(!entry) return;
-    entry.querySelector(".load").value=v.load ?? ""; entry.querySelector(".reps").value=v.reps ?? ""; entry.querySelector(".rir").value=v.rir ?? "";
+    const load=entry.querySelector(".load"), reps=entry.querySelector(".reps"), rir=entry.querySelector(".rir");
+    if(load) load.value=v.load ?? "";
+    if(reps) reps.value=v.reps ?? "";
+    if(rir) rir.value=v.rir ?? "";
   });
 }
 function normalizeDateForInput(value) {
@@ -257,15 +259,15 @@ function populateSessionForEdit(session) {
       entry.querySelector(".load").value = timed
         ? (set.duration_seconds ?? "")
         : (set.assistance_kg ?? set.weight_kg ?? "");
-      entry.querySelector(".reps").value = timed
-        ? (set.weight_kg ?? "")
-        : (set.reps ?? "");
-
-      const rir = set.rir;
-      entry.querySelector(".rir").value =
-        rir === null || rir === undefined || rir === ""
+      const repsInput = entry.querySelector(".reps");
+      const rirInput = entry.querySelector(".rir");
+      if (repsInput) repsInput.value = timed ? "" : (set.reps ?? "");
+      if (rirInput) {
+        const rir = set.rir;
+        rirInput.value = timed || rir === null || rir === undefined || rir === ""
           ? ""
           : String(Number(rir));
+      }
     });
   });
 
@@ -317,14 +319,13 @@ function collectPayload() {
     [...card.querySelectorAll(".set-row")].forEach((row, i) => {
       [...row.querySelectorAll(".side-entry")].forEach(entry => {
         const load = entry.querySelector(".load").value;
-        const second = entry.querySelector(".reps").value;
-        const rir = entry.querySelector(".rir").value;
-        if (load === "" && second === "" && rir === "") return;
         const timed = selectedExercise.measurement_type === "duration";
+        const second = entry.querySelector(".reps")?.value ?? "";
+        const rir = entry.querySelector(".rir")?.value ?? "";
+        if (load === "" && (timed || (second === "" && rir === ""))) return;
         const set = {number:i+1, type:timed ? "timed" : "working", side:entry.dataset.side || "both", is_bodyweight:bodyweight};
         if (timed) {
           if (load !== "") set.duration_seconds = Number(load);
-          if (second !== "") set.weight_kg = Number(second);
         } else {
           if (load !== "") {
             if (original.exercise_code === "ASSISTED_PULL_UPS" && !replacement) set.assistance_kg = Number(load);
@@ -404,8 +405,10 @@ function restoreDraft() {
         const timed = set.duration_seconds != null;
         entries.filter(Boolean).forEach(entry=>{
           entry.querySelector(".load").value = timed ? (set.duration_seconds ?? "") : (set.assistance_kg ?? set.weight_kg ?? "");
-          entry.querySelector(".reps").value = timed ? (set.weight_kg ?? "") : (set.reps ?? "");
-          entry.querySelector(".rir").value = set.rir ?? "";
+          const repsInput = entry.querySelector(".reps");
+          const rirInput = entry.querySelector(".rir");
+          if (repsInput) repsInput.value = timed ? "" : (set.reps ?? "");
+          if (rirInput) rirInput.value = timed ? "" : (set.rir ?? "");
         });
       });
     });
@@ -501,7 +504,6 @@ $("loginForm").addEventListener("submit", async e=>{
   catch(err){$("loginError").textContent=err.message;}
 });
 $("logoutBtn").addEventListener("click", async()=>{await api("/api/logout",{method:"POST",body:"{}"});showLogin();});
-$("themeToggle").addEventListener("change", e=>applyTheme(e.target.checked ? "dark" : "light"));
 $("navTemplates").addEventListener("click",loadHome);
 $("navHistory").addEventListener("click",openHistory);
 $("navSettings").addEventListener("click",()=>{["homeView","workoutView","historyView","successView","loginView"].forEach(hide);show("settingsView");updateBottomNav("settings");});
