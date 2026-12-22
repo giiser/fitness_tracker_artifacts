@@ -225,6 +225,8 @@ def sessions_history():
         """)
         sessions = cur.fetchall()
         for item in sessions:
+            # Return ISO dates: Safari reliably supports them in date inputs and labels.
+            item["workout_date"] = item["workout_date"].isoformat() if item.get("workout_date") else None
             cur.execute("""
                 SELECT se.id AS session_exercise_id, ec.name AS exercise_name, ec.code AS exercise_code,
                        se.sequence, se.is_substitution, se.substituted_for_exercise_id,

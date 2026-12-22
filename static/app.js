@@ -182,28 +182,69 @@ function applySetRowValues(row, values) {
     entry.querySelector(".load").value=v.load ?? ""; entry.querySelector(".reps").value=v.reps ?? ""; entry.querySelector(".rir").value=v.rir ?? "";
   });
 }
+function normalizeDateForInput(value) {
+  if (!value) return today();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return String(value);
+  const parsed = new Date(value);
+  if (!Number.isNaN(parsed.getTime())) return parsed.toISOString().slice(0, 10);
+  return today();
+}
+
 function populateSessionForEdit(session) {
-  $("workoutDate").value = session.workout_date; $("duration").value = session.duration_minutes ?? "";
-  $("sleep").value = session.sleep_hours ?? ""; $("energy").value = session.energy_level ?? "";
-  $("bodyWeight").value = session.body_weight_kg ?? ""; $("generalNotes").value = session.general_notes || "";
-  const cards=[...$("exerciseList").querySelectorAll(".exercise-card")];
-  (session.exercises||[]).forEach(item=>{
-    const index=Number(item.sequence)-1, card=cards[index], original=templateData.exercises[index]; if(!card||!original) return;
-    if(item.is_substitution && card.querySelector(".alt-select")) { card.querySelector(".alt-select").value=item.exercise_code; card.querySelector(".alt-select").dispatchEvent(new Event("change")); }
-    if(item.is_bodyweight) card.querySelector(".bodyweight-check").checked=true;
-    (item.sets||[]).forEach(set=>{
-      const idx=Math.max(0,Number(set.set_number||1)-1); let row=card.querySelectorAll(".set-row")[idx];
-      while(!row){card.querySelector(".add-set").click();row=card.querySelectorAll(".set-row")[idx];}
-      const entry=row.querySelector(`.side-entry[data-side="${set.side||"both"}"]`) || row.querySelector(".side-entry"); if(!entry)return;
-      entry.querySelector(".load").value=set.duration_seconds ?? set.assistance_kg ?? set.weight_kg ?? "";
-      entry.querySelector(".reps").value=set.reps ?? (set.duration_seconds!=null ? set.weight_kg ?? "" : "");
-      entry.querySelector(".rir").value=set.rir ?? "";
+  $("workoutDate").value = normalizeDateForInput(session.workout_date);
+  $("duration").value = session.duration_minutes ?? "";
+  $("sleep").value = session.sleep_hours ?? "";
+  $("energy").value = session.energy_level ?? "";
+  $("bodyWeight").value = session.body_weight_kg ?? "";
+  $("generalNotes").value = session.general_notes || "";
+
+  const cards = [...$("exerciseList").querySelectorAll(".exercise-card")];
+  (session.exercises || []).forEach(item => {
+    let index = Number(item.sequence) - 1;
+    if (!Number.isInteger(index) || index < 0 || !cards[index]) {
+      index = templateData.exercises.findIndex(ex =>
+        ex.exercise_code === item.exercise_code ||
+        (ex.alternatives || []).some(alt => alt.code === item.exercise_code)
+      );
+    }
+    const card = cards[index];
+    const original = templateData.exercises[index];
+    if (!card || !original) return;
+
+    const alternative = (original.alternatives || []).find(alt => alt.code === item.exercise_code);
+    if (alternative && card.querySelector(".alt-select")) {
+      card.querySelector(".alt-select").value = alternative.code;
+      card.querySelector(".alt-select").dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    card.querySelector(".bodyweight-check").checked = (item.sets || []).some(set => set.is_bodyweight);
+
+    (item.sets || []).forEach(set => {
+      const rowIndex = Math.max(0, Number(set.set_number ?? set.number ?? 1) - 1);
+      let row = card.querySelectorAll(".set-row")[rowIndex];
+      while (!row) {
+        card.querySelector(".add-set").click();
+        row = card.querySelectorAll(".set-row")[rowIndex];
+      }
+      const side = set.side || "both";
+      let entry = row.querySelector(`.side-entry[data-side="${side}"]`);
+      if (!entry) entry = row.querySelector(".side-entry");
+      if (!entry) return;
+      const timed = set.duration_seconds != null;
+      entry.querySelector(".load").value = timed ? (set.duration_seconds ?? "") : (set.assistance_kg ?? set.weight_kg ?? "");
+      entry.querySelector(".reps").value = timed ? (set.weight_kg ?? "") : (set.reps ?? "");
+      entry.querySelector(".rir").value = set.rir ?? "";
     });
   });
-  if(session.cardio?.length && currentTemplate.workout_type==="endurance") {
-    const c=session.cardio[0]; $("activityType").value=c.activity_type||"swimming"; $("cardioDuration").value=c.duration_seconds?c.duration_seconds/60:"";
-    $("cardioDistance").value=c.distance_m??""; $("avgHr").value=c.avg_heart_rate??""; $("maxHr").value=c.max_heart_rate??"";
-    $("effort").value=c.perceived_effort??""; $("zone").value=c.intensity_zone??"";
+
+  if (session.cardio?.length && currentTemplate.workout_type === "endurance") {
+    const c = session.cardio[0];
+    $("activityType").value = c.activity_type || "swimming";
+    $("cardioDuration").value = c.duration_seconds ? c.duration_seconds / 60 : "";
+    $("cardioDistance").value = c.distance_m ?? "";
+    $("avgHr").value = c.avg_heart_rate ?? "";
+    $("maxHr").value = c.max_heart_rate ?? "";
+    $("effort").value = c.perceived_effort ?? "";
+    $("zone").value = c.intensity_zone ?? "";
   }
 }
 function renderCardio() {
@@ -404,7 +445,7 @@ async function openHistory() {
     if (!sessions.length) list.innerHTML = '<div class="panel muted">Збережених тренувань поки немає.</div>';
     sessions.forEach(s => {
       const card = document.createElement("article"); card.className = "history-card";
-      const dateLabel = new Date(`${s.workout_date}T12:00:00`).toLocaleDateString("uk-UA",{day:"2-digit",month:"long",year:"numeric"});
+      const dateLabel = new Date(`${normalizeDateForInput(s.workout_date)}T12:00:00`).toLocaleDateString("uk-UA",{day:"2-digit",month:"long",year:"numeric"});
       const groups = {};
       (s.exercises||[]).forEach(e=>{ groups[e.sequence]={name:e.exercise_name,sets:e.sets||[]}; });
       const details = Object.values(groups).map(e=>`<div class="history-exercise"><strong>${escapeHtml(e.name)}</strong><div>${e.sets.map(x=>`${x.side==='left'?'ліва':x.side==='right'?'права':'підхід'}: ${x.is_bodyweight?'власна вага':(x.weight_kg!=null?`${x.weight_kg} кг`:x.assistance_kg!=null?`допомога ${x.assistance_kg} кг`:"—")} × ${x.reps??(x.duration_seconds!=null?`${x.duration_seconds} с`:"—")} · RIR ${x.rir??"—"}`).join("<br>")}</div></div>`).join("");

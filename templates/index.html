@@ -9,6 +9,9 @@
   <meta name="apple-mobile-web-app-title" content="Fitness">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,500,0,0&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,500,0,0" rel="stylesheet">
   <link rel="stylesheet" href="/static/styles.css">
   <title>Fitness Tracker</title>
 </head>
@@ -91,9 +94,9 @@
   </main>
 
   <nav id="bottomNav" class="bottom-nav hidden" aria-label="Основна навігація">
-    <button id="navTemplates" data-tab="templates" type="button"><span class="nav-icon">▦</span><span>Шаблони</span></button>
-    <button id="navHistory" data-tab="history" type="button"><span class="nav-icon">◷</span><span>Історія</span></button>
-    <button id="navSettings" data-tab="settings" type="button"><span class="nav-icon">⚙</span><span>Налаштування</span></button>
+    <button id="navTemplates" data-tab="templates" type="button"><span class="nav-icon material-symbols-rounded" aria-hidden="true">lists</span><span>Шаблони</span></button>
+    <button id="navHistory" data-tab="history" type="button"><span class="nav-icon material-symbols-outlined" aria-hidden="true">event_note</span><span>Історія</span></button>
+    <button id="navSettings" data-tab="settings" type="button"><span class="nav-icon material-symbols-outlined" aria-hidden="true">settings</span><span>Налаштування</span></button>
   </nav>
   <div id="toast" class="toast hidden"></div>
   <script src="/static/app.js"></script>

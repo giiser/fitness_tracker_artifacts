@@ -65,3 +65,28 @@ body { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
 .history-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
 .history-actions button { min-height:40px; font-size:13px; }
 .danger { background:#fff0f0; color:#b42318; width:100%; }
+
+
+/* v4: pin navigation to the iPhone viewport and render Material Symbols. */
+.bottom-nav {
+  position: fixed !important;
+  inset-inline: 0;
+  bottom: 0 !important;
+  width: 100%;
+  min-height: 76px;
+  box-sizing: border-box;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+.bottom-nav button { font-size: 12px; }
+.nav-icon {
+  display: block;
+  font-size: 25px;
+  line-height: 1;
+  font-weight: normal;
+  font-style: normal;
+  font-feature-settings: "liga";
+  -webkit-font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+}
