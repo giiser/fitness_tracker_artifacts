@@ -103,8 +103,10 @@ async function openWorkout(code, sessionToEdit = null) {
     $("energy").value = "";
     $("bodyWeight").value = "";
     $("generalNotes").value = "";
+    const restoreExistingDraft = sessionToEdit ? false : shouldRestoreDraftOnOpen();
     renderWorkout();
-    if (sessionToEdit) populateSessionForEdit(sessionToEdit); else handleNewWorkoutStart();
+    if (sessionToEdit) populateSessionForEdit(sessionToEdit);
+    else if (restoreExistingDraft) restoreDraft();
     $("finishBtn").textContent = editingSessionId ? "Зберегти зміни" : "Завершити тренування";
     $("workoutTitle").textContent = editingSessionId ? `${currentTemplate.name} · редагування` : currentTemplate.name;
     ["homeView","loginView","successView","historyView"].forEach(hide);
@@ -310,14 +312,14 @@ function renderCardio() {
       <label>Зона<select id="zone"><option value="">—</option><option value="zone_2">Zone 2</option><option value="easy">Easy</option><option value="interval">Intervals</option></select></label>
     </div>`;
   const rotation = $("rotationWeek");
-  const syncActivity = () => {
+  const syncActivity = (persist = true) => {
     const selected = rotations.find(x=>String(x.rotation_week)===rotation.value);
     if (selected) $("activityType").value = selected.activity_type;
-    saveDraft();
+    if (persist) saveDraft();
   };
-  rotation.addEventListener("change", syncActivity);
+  rotation.addEventListener("change", () => syncActivity());
   $("cardioForm").addEventListener("input", saveDraft);
-  syncActivity();
+  syncActivity(false);
 }
 
 function collectPayload() {
@@ -411,11 +413,11 @@ function draftHasUserInput(draft) {
   return hasExerciseData || hasBodyweightOrAlternative || hasSessionData || hasNotes || hasCardioData;
 }
 
-function handleNewWorkoutStart() {
+function shouldRestoreDraftOnOpen() {
   const raw = localStorage.getItem(activeDraftKey);
   if (!raw) {
     window.currentClientSessionId = uuid();
-    return;
+    return false;
   }
 
   let draft;
@@ -424,13 +426,13 @@ function handleNewWorkoutStart() {
   } catch {
     localStorage.removeItem(activeDraftKey);
     window.currentClientSessionId = uuid();
-    return;
+    return false;
   }
 
   if (!draftHasUserInput(draft)) {
     localStorage.removeItem(activeDraftKey);
     window.currentClientSessionId = uuid();
-    return;
+    return false;
   }
 
   const savedDate = draft.payload?.date;
@@ -444,9 +446,9 @@ function handleNewWorkoutStart() {
   if (startFresh) {
     localStorage.removeItem(activeDraftKey);
     window.currentClientSessionId = uuid();
-  } else {
-    restoreDraft();
+    return false;
   }
+  return true;
 }
 
 function restoreDraft() {
@@ -487,6 +489,7 @@ function restoreDraft() {
       $("avgHr").value=c.avg_heart_rate??""; $("maxHr").value=c.max_heart_rate??"";
       $("effort").value=c.perceived_effort??""; $("zone").value=c.intensity_zone??"";
     }
+    saveDraft();
   } catch { localStorage.removeItem(activeDraftKey); }
 }
 
