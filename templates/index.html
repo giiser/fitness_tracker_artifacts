@@ -36,8 +36,7 @@
         <p class="muted">Обери план. Записи зберігаються автоматично на цьому пристрої.</p>
       </div>
       <div id="templateList" class="template-list"></div>
-      <button id="historyBtn" class="secondary history-open" type="button">Історія тренувань</button>
-      <button id="logoutBtn" class="quiet">Вийти</button>
+
     </section>
 
     <section id="workoutView" class="hidden">
@@ -74,8 +73,13 @@
 
     <section id="historyView" class="hidden">
       <button id="historyBackBtn" class="back" type="button">← До списку тренувань</button>
-      <div class="intro"><div class="eyebrow">TRAINING HISTORY</div><h1>Історія тренувань</h1><p class="muted">Збережені тренування доступні лише для перегляду.</p></div>
+      <div class="intro"><div class="eyebrow">TRAINING HISTORY</div><h1>Історія тренувань</h1><p class="muted">Переглядай, редагуй або видаляй збережені тренування.</p></div>
       <div id="historyList"></div>
+    </section>
+
+    <section id="settingsView" class="hidden">
+      <div class="intro"><div class="eyebrow">SETTINGS</div><h1>Налаштування</h1><p class="muted">Керування доступом до Fitness Tracker.</p></div>
+      <div class="panel"><button id="logoutBtn" class="danger" type="button">Вийти з акаунта</button></div>
     </section>
 
     <section id="successView" class="panel hidden">
@@ -86,6 +90,11 @@
     </section>
   </main>
 
+  <nav id="bottomNav" class="bottom-nav hidden" aria-label="Основна навігація">
+    <button id="navTemplates" data-tab="templates" type="button"><span class="nav-icon">▦</span><span>Шаблони</span></button>
+    <button id="navHistory" data-tab="history" type="button"><span class="nav-icon">◷</span><span>Історія</span></button>
+    <button id="navSettings" data-tab="settings" type="button"><span class="nav-icon">⚙</span><span>Налаштування</span></button>
+  </nav>
   <div id="toast" class="toast hidden"></div>
   <script src="/static/app.js"></script>
 </body>

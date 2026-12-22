@@ -176,7 +176,7 @@ def template_detail(template_code):
         for exercise in exercises:
             cur.execute(
                 """
-                SELECT alt.code, alt.name
+                SELECT alt.code, alt.name, alt.laterality, alt.measurement_type, alt.equipment
                 FROM exercise_alternatives ea
                 JOIN exercise_catalog alt ON alt.id = ea.alternative_exercise_id
                 WHERE ea.original_exercise_id = %s
@@ -216,7 +216,7 @@ def sessions_history():
         cur.execute("""
             SELECT ws.id, ws.workout_date, ws.duration_minutes, ws.sleep_hours,
                    ws.energy_level, ws.body_weight_kg, ws.status, ws.general_notes,
-                   wt.name AS template_name, wt.workout_type
+                   wt.name AS template_name, wt.code AS template_code, wt.workout_type
             FROM workout_sessions ws
             JOIN workout_templates wt ON wt.id = ws.template_id
             WHERE ws.status IN ('completed', 'partial')
@@ -226,8 +226,8 @@ def sessions_history():
         sessions = cur.fetchall()
         for item in sessions:
             cur.execute("""
-                SELECT ec.name AS exercise_name, ec.code AS exercise_code,
-                       se.sequence, se.is_substitution,
+                SELECT se.id AS session_exercise_id, ec.name AS exercise_name, ec.code AS exercise_code,
+                       se.sequence, se.is_substitution, se.substituted_for_exercise_id,
                        es.set_number, es.weight_kg, es.reps, es.duration_seconds,
                        es.rir, es.assistance_kg, es.side, es.is_bodyweight
                 FROM session_exercises se
@@ -237,9 +237,144 @@ def sessions_history():
                 ORDER BY se.sequence, es.set_number,
                          CASE es.side WHEN 'left' THEN 1 WHEN 'right' THEN 2 ELSE 0 END
             """, (item['id'],))
-            item['exercises'] = cur.fetchall()
+            rows = cur.fetchall()
+            grouped = {}
+            for row in rows:
+                key = str(row["session_exercise_id"])
+                if key not in grouped:
+                    grouped[key] = {"exercise_name":row["exercise_name"],"exercise_code":row["exercise_code"],
+                                    "sequence":row["sequence"],"is_substitution":row["is_substitution"],"sets":[]}
+                if row["set_number"] is not None:
+                    grouped[key]["sets"].append({k:row[k] for k in ("set_number","weight_kg","reps","duration_seconds","rir","assistance_kg","side","is_bodyweight")})
+            item['exercises'] = list(grouped.values())
+            cur.execute("""
+                SELECT activity_type, duration_seconds, distance_m, avg_heart_rate,
+                       max_heart_rate, perceived_effort, intensity_zone, notes
+                FROM cardio_sessions WHERE session_id = %s
+                ORDER BY id
+            """, (item['id'],))
+            item['cardio'] = cur.fetchall()
             item['id'] = str(item['id'])
         return jsonify(sessions)
+
+
+def replace_session_details(cur, session_id, template_id, exercises, cardio_items):
+    """Replace editable child records for an existing session."""
+    cur.execute("DELETE FROM session_exercises WHERE session_id = %s", (session_id,))
+    cur.execute("DELETE FROM cardio_sessions WHERE session_id = %s", (session_id,))
+    for item in exercises:
+        exercise_code = item.get("exercise_code")
+        cur.execute("SELECT id FROM exercise_catalog WHERE code = %s", (exercise_code,))
+        exercise_row = cur.fetchone()
+        if not exercise_row:
+            raise ValueError(f"Вправу не знайдено в каталозі: {exercise_code}")
+        substitution_for_id = None
+        substitution_for_code = item.get("substitution_for_code")
+        if substitution_for_code:
+            cur.execute("SELECT id FROM exercise_catalog WHERE code = %s", (substitution_for_code,))
+            substitute_row = cur.fetchone()
+            if not substitute_row:
+                raise ValueError(f"Базову вправу для заміни не знайдено: {substitution_for_code}")
+            substitution_for_id = substitute_row["id"]
+            if substitution_for_id == exercise_row["id"]:
+                raise ValueError("Вправа не може бути заміною самої себе.")
+        prescription_id = None
+        prescription_code = item.get("prescription_code")
+        if prescription_code and not substitution_for_code:
+            cur.execute("SELECT id FROM exercise_prescriptions WHERE code = %s AND template_id = %s AND exercise_id = %s",
+                        (prescription_code, template_id, exercise_row["id"]))
+            prescription = cur.fetchone()
+            if not prescription:
+                raise ValueError(f"Призначення не відповідає вправі: {prescription_code}")
+            prescription_id = prescription["id"]
+        cur.execute("""
+            INSERT INTO session_exercises (session_id, exercise_id, prescription_id, sequence,
+                is_substitution, substituted_for_exercise_id, superset_group, notes)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id
+        """, (session_id, exercise_row["id"], prescription_id, int(item.get("sequence",1)),
+              bool(substitution_for_id), substitution_for_id, item.get("superset_group"), item.get("notes")))
+        se_id = cur.fetchone()["id"]
+        for st in item.get("sets") or []:
+            number = as_int(st.get("number"), "Номер підходу", 1, 50)
+            reps = as_int(st.get("reps"), "Повторення", 0, 1000)
+            seconds = as_int(st.get("duration_seconds"), "Тривалість підходу", 0, 86400)
+            weight = as_float(st.get("weight_kg"), "Робоча вага", 0, 1000)
+            assistance = as_float(st.get("assistance_kg"), "Допомога", 0, 1000)
+            rir = as_float(st.get("rir"), "RIR", 0, 10)
+            side = st.get("side", "both")
+            bodyweight = bool(st.get("is_bodyweight", False))
+            if side not in ("left", "right", "both", "alternating"):
+                raise ValueError("Некоректна сторона для підходу.")
+            set_type = st.get("type") or ("timed" if seconds is not None else "working")
+            if set_type not in ("warmup", "working", "dropset", "backoff", "amrap", "timed"):
+                raise ValueError("Некоректний тип підходу.")
+            if all(v is None for v in (weight, reps, seconds, assistance)):
+                raise ValueError(f"Підхід {number}: додай вагу, повторення або час.")
+            cur.execute("""
+                INSERT INTO exercise_sets (session_exercise_id,set_number,set_type,weight_kg,reps,
+                    duration_seconds,rir,assistance_kg,side,notes,is_bodyweight)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+            """, (se_id,number,set_type,weight,reps,seconds,rir,assistance,side,st.get("notes"),bodyweight))
+    for c in cardio_items:
+        activity = c.get("activity_type")
+        if activity not in ("swimming", "cycling", "running"):
+            raise ValueError("Некоректний тип кардіо.")
+        cur.execute("""
+            INSERT INTO cardio_sessions (session_id,activity_type,duration_seconds,distance_m,avg_heart_rate,
+                max_heart_rate,perceived_effort,intensity_zone,notes)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
+        """, (session_id,activity,as_int(c.get("duration_seconds"),"Тривалість кардіо",0,86400),
+              as_float(c.get("distance_m"),"Дистанція кардіо",0,1000000),
+              as_int(c.get("avg_heart_rate"),"Середній пульс",1,250),
+              as_int(c.get("max_heart_rate"),"Максимальний пульс",1,250),
+              as_int(c.get("perceived_effort"),"Суб'єктивна інтенсивність",1,10),
+              c.get("intensity_zone"),c.get("notes")))
+
+
+@app.put("/api/sessions/<session_id>")
+@require_login
+def update_session(session_id):
+    payload = request.get_json(silent=True) or {}
+    try:
+        session_uuid = uuid.UUID(session_id)
+        workout_date = date.fromisoformat(payload.get("date", ""))
+        duration = as_int(payload.get("duration_minutes"), "Тривалість", 0, 1440)
+        sleep = as_float(payload.get("sleep_hours"), "Сон", 0, 24)
+        energy = as_int(payload.get("energy_level"), "Енергія", 1, 5)
+        body_weight = as_float(payload.get("body_weight_kg"), "Вага тіла", 1, 500)
+        status = payload.get("status", "completed")
+        if status not in ("completed", "partial"):
+            raise ValueError("Некоректний статус тренування.")
+        with db() as conn, conn.cursor() as cur:
+            cur.execute("""SELECT ws.id, wt.id AS template_id FROM workout_sessions ws
+                JOIN workout_templates wt ON wt.id=ws.template_id WHERE ws.id=%s FOR UPDATE""", (session_uuid,))
+            existing = cur.fetchone()
+            if not existing:
+                return jsonify({"error":"Тренування не знайдено."}),404
+            cur.execute("""UPDATE workout_sessions SET workout_date=%s,duration_minutes=%s,sleep_hours=%s,
+                energy_level=%s,body_weight_kg=%s,status=%s,general_notes=%s WHERE id=%s""",
+                (workout_date,duration,sleep,energy,body_weight,status,payload.get("general_notes"),session_uuid))
+            replace_session_details(cur, session_uuid, existing["template_id"], payload.get("exercises") or [], payload.get("cardio") or [])
+        return jsonify({"ok":True,"session_id":str(session_uuid)})
+    except (ValueError, TypeError) as exc:
+        return jsonify({"error":str(exc)}),400
+    except psycopg.Error:
+        app.logger.exception("Database error while updating workout")
+        return jsonify({"error":"Помилка бази даних. Зміни не збережено."}),500
+
+
+@app.delete("/api/sessions/<session_id>")
+@require_login
+def delete_session(session_id):
+    try:
+        session_uuid = uuid.UUID(session_id)
+    except ValueError:
+        return jsonify({"error":"Некоректний ID тренування."}),400
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("DELETE FROM workout_sessions WHERE id=%s RETURNING id", (session_uuid,))
+        if not cur.fetchone():
+            return jsonify({"error":"Тренування не знайдено."}),404
+    return jsonify({"ok":True})
 
 
 @app.get("/api/history/<exercise_code>")

@@ -55,3 +55,13 @@ label{display:block;font-size:12px;color:#475467;font-weight:700}input,select,te
 .history-card summary{font-weight:700;font-size:13px;cursor:pointer}
 .history-exercise{padding:9px 0;border-bottom:1px solid #f0f1f3;font-size:12px;line-height:1.6}
 .history-exercise strong{display:block;font-size:14px;margin-bottom:3px}
+
+/* Bottom navigation and editable history actions. */
+body { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+.bottom-nav { position:fixed; z-index:20; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); background:rgba(255,255,255,.97); border-top:1px solid var(--line); box-shadow:0 -4px 18px rgba(16,24,40,.06); backdrop-filter:blur(14px); }
+.bottom-nav button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:48px; padding:4px 2px; background:transparent; color:#667085; font-size:10px; font-weight:700; }
+.bottom-nav button.active { color:var(--accent); }
+.nav-icon { font-size:19px; line-height:1.1; }
+.history-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.history-actions button { min-height:40px; font-size:13px; }
+.danger { background:#fff0f0; color:#b42318; width:100%; }

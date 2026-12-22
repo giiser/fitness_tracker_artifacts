@@ -116,3 +116,9 @@ This update adds:
 - A read-only training history view for the latest 100 completed/partial sessions.
 
 The history is view-only. Existing saved sessions are not editable or deleted.
+
+## UI update (v3)
+- Alternative exercise selection now switches set entry layout between unilateral (left/right) and bilateral (both) based on the selected exercise metadata.
+- Saved sessions can be edited and deleted from Training History.
+- Authenticated navigation is available in a fixed bottom bar: Templates, History, Settings. Logout is in Settings.
+- No database migration is required for this update; it uses the existing session and exercise-set schema.

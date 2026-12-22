@@ -3,6 +3,7 @@ let currentTemplate = null;
 let templateData = null;
 let activeDraftKey = null;
 let templatesCache = [];
+let editingSessionId = null;
 
 const today = () => {
   const d = new Date();
@@ -28,12 +29,16 @@ const api = async (url, options={}) => {
 };
 
 function showLogin() {
-  ["homeView","workoutView","successView","historyView"].forEach(hide);
-  show("loginView");
+  ["homeView","workoutView","successView","historyView","settingsView"].forEach(hide);
+  show("loginView"); hide("bottomNav");
 }
 function showHome() {
-  ["loginView","workoutView","successView","historyView"].forEach(hide);
-  show("homeView");
+  ["loginView","workoutView","successView","historyView","settingsView"].forEach(hide);
+  show("homeView"); updateBottomNav("templates");
+}
+function updateBottomNav(active) {
+  document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===active));
+  show("bottomNav");
 }
 function updateNetwork() {
   const online = navigator.onLine;
@@ -70,11 +75,12 @@ function escapeHtml(value) {
 }
 function draftKey(code) { return `fitness-draft-${code}`; }
 
-async function openWorkout(code) {
+async function openWorkout(code, sessionToEdit = null) {
   try {
     templateData = await api(`/api/templates/${encodeURIComponent(code)}`);
     currentTemplate = templateData.template;
     activeDraftKey = draftKey(code);
+    editingSessionId = sessionToEdit?.id || null;
     $("workoutTitle").textContent = currentTemplate.name;
     $("workoutFocus").textContent = currentTemplate.workout_type === "endurance" ? "ENDURANCE" : "STRENGTH SESSION";
     $("workoutPlan").textContent = currentTemplate.focus || "";
@@ -85,9 +91,11 @@ async function openWorkout(code) {
     $("bodyWeight").value = "";
     $("generalNotes").value = "";
     renderWorkout();
-    restoreDraft();
+    if (sessionToEdit) populateSessionForEdit(sessionToEdit); else restoreDraft();
+    $("finishBtn").textContent = editingSessionId ? "Зберегти зміни" : "Завершити тренування";
+    $("workoutTitle").textContent = editingSessionId ? `${currentTemplate.name} · редагування` : currentTemplate.name;
     ["homeView","loginView","successView","historyView"].forEach(hide);
-    show("workoutView");
+    show("workoutView"); hide("bottomNav");
   } catch (e) { toast(e.message); }
 }
 
@@ -119,10 +127,23 @@ function renderWorkout() {
     for (let n=1;n<=count;n++) sets.appendChild(makeSetRow(n, ex));
     card.querySelector(".add-set").addEventListener("click", () => {
       const n = sets.children.length + 1;
-      sets.appendChild(makeSetRow(n, ex));
+      sets.appendChild(makeSetRow(n, getSelectedExercise(card, ex)));
       saveDraft();
     });
-    card.querySelector(".alt-select")?.addEventListener("change", saveDraft);
+    card.querySelector(".alt-select")?.addEventListener("change", () => {
+      const previous = [...card.querySelectorAll(".set-row")].map(readSetRowValues);
+      const selected = getSelectedExercise(card, ex);
+      card.querySelectorAll(".set-row").forEach((row, i) => {
+        const old = previous[i] || {};
+        const unilateral = selected.laterality === "unilateral";
+        const mapped = unilateral
+          ? (old.both ? {left:old.both,right:old.both} : old)
+          : (old.both ? old : {both:old.left || old.right || {}});
+        row.innerHTML = `<span class="set-num">${i+1}</span><div class="side-entries">${sideMarkup(unilateral, selected.measurement_type === "duration")}</div>`;
+        applySetRowValues(row, mapped);
+      });
+      saveDraft();
+    });
     card.addEventListener("input", saveDraft);
     card.addEventListener("change", saveDraft);
     list.appendChild(card);
@@ -135,20 +156,55 @@ function renderWorkout() {
     $("cardioForm").innerHTML = "";
   }
 }
-function makeSetRow(number, exercise) {
-  const row = document.createElement("div");
-  row.className = "set-row";
-  const timed = exercise.measurement_type === "duration";
-  const unilateral = exercise.laterality === "unilateral";
+function sideMarkup(unilateral, timed) {
   const sides = unilateral ? [{key:"left",label:"Ліва"},{key:"right",label:"Права"}] : [{key:"both",label:""}];
-  row.innerHTML = `<span class="set-num">${number}</span><div class="side-entries">${sides.map(side=>`
-    <div class="side-entry" data-side="${side.key}">
-      ${side.label ? `<span class="side-label">${side.label}</span>` : ""}
-      <input class="load" type="number" min="0" step="0.5" inputmode="decimal" placeholder="${timed ? "с" : "кг"}">
-      <input class="reps" type="number" min="0" step="1" inputmode="numeric" placeholder="${timed ? "кг" : "повт."}">
-      <select class="rir" aria-label="RIR"><option value="">—</option>${[0,1,2,3,4,5].map(x=>`<option value="${x}">${x}</option>`).join("")}</select>
-    </div>`).join("")}</div>`;
+  return sides.map(side=>`<div class="side-entry" data-side="${side.key}">${side.label ? `<span class="side-label">${side.label}</span>` : ""}<input class="load" type="number" min="0" step="0.5" inputmode="decimal" placeholder="${timed ? "с" : "кг"}"><input class="reps" type="number" min="0" step="1" inputmode="numeric" placeholder="${timed ? "кг" : "повт."}"><select class="rir" aria-label="RIR"><option value="">—</option>${[0,1,2,3,4,5].map(x=>`<option value="${x}">${x}</option>`).join("")}</select></div>`).join("");
+}
+function makeSetRow(number, exercise) {
+  const row = document.createElement("div"); row.className = "set-row";
+  row.innerHTML = `<span class="set-num">${number}</span><div class="side-entries">${sideMarkup(exercise.laterality === "unilateral", exercise.measurement_type === "duration")}</div>`;
   return row;
+}
+function getSelectedExercise(card, original) {
+  const code = card.querySelector(".alt-select")?.value;
+  return code ? (original.alternatives || []).find(a=>a.code===code) || original : original;
+}
+function readSetRowValues(row) {
+  const values = {};
+  row.querySelectorAll(".side-entry").forEach(entry=>{
+    values[entry.dataset.side] = {load:entry.querySelector(".load").value,reps:entry.querySelector(".reps").value,rir:entry.querySelector(".rir").value};
+  });
+  return values;
+}
+function applySetRowValues(row, values) {
+  Object.entries(values || {}).forEach(([side,v])=>{
+    const entry=row.querySelector(`.side-entry[data-side="${side}"]`); if(!entry) return;
+    entry.querySelector(".load").value=v.load ?? ""; entry.querySelector(".reps").value=v.reps ?? ""; entry.querySelector(".rir").value=v.rir ?? "";
+  });
+}
+function populateSessionForEdit(session) {
+  $("workoutDate").value = session.workout_date; $("duration").value = session.duration_minutes ?? "";
+  $("sleep").value = session.sleep_hours ?? ""; $("energy").value = session.energy_level ?? "";
+  $("bodyWeight").value = session.body_weight_kg ?? ""; $("generalNotes").value = session.general_notes || "";
+  const cards=[...$("exerciseList").querySelectorAll(".exercise-card")];
+  (session.exercises||[]).forEach(item=>{
+    const index=Number(item.sequence)-1, card=cards[index], original=templateData.exercises[index]; if(!card||!original) return;
+    if(item.is_substitution && card.querySelector(".alt-select")) { card.querySelector(".alt-select").value=item.exercise_code; card.querySelector(".alt-select").dispatchEvent(new Event("change")); }
+    if(item.is_bodyweight) card.querySelector(".bodyweight-check").checked=true;
+    (item.sets||[]).forEach(set=>{
+      const idx=Math.max(0,Number(set.set_number||1)-1); let row=card.querySelectorAll(".set-row")[idx];
+      while(!row){card.querySelector(".add-set").click();row=card.querySelectorAll(".set-row")[idx];}
+      const entry=row.querySelector(`.side-entry[data-side="${set.side||"both"}"]`) || row.querySelector(".side-entry"); if(!entry)return;
+      entry.querySelector(".load").value=set.duration_seconds ?? set.assistance_kg ?? set.weight_kg ?? "";
+      entry.querySelector(".reps").value=set.reps ?? (set.duration_seconds!=null ? set.weight_kg ?? "" : "");
+      entry.querySelector(".rir").value=set.rir ?? "";
+    });
+  });
+  if(session.cardio?.length && currentTemplate.workout_type==="endurance") {
+    const c=session.cardio[0]; $("activityType").value=c.activity_type||"swimming"; $("cardioDuration").value=c.duration_seconds?c.duration_seconds/60:"";
+    $("cardioDistance").value=c.distance_m??""; $("avgHr").value=c.avg_heart_rate??""; $("maxHr").value=c.max_heart_rate??"";
+    $("effort").value=c.perceived_effort??""; $("zone").value=c.intensity_zone??"";
+  }
 }
 function renderCardio() {
   const rotations = templateData.cardio_prescriptions || [];
@@ -181,6 +237,7 @@ function collectPayload() {
     const original = templateData.exercises[index];
     const replacement = card.querySelector(".alt-select")?.value || "";
     const exerciseCode = replacement || original.exercise_code;
+    const selectedExercise = getSelectedExercise(card, original);
     const bodyweight = card.querySelector(".bodyweight-check")?.checked || false;
     const sets = [];
     [...card.querySelectorAll(".set-row")].forEach((row, i) => {
@@ -189,7 +246,7 @@ function collectPayload() {
         const second = entry.querySelector(".reps").value;
         const rir = entry.querySelector(".rir").value;
         if (load === "" && second === "" && rir === "") return;
-        const timed = original.measurement_type === "duration";
+        const timed = selectedExercise.measurement_type === "duration";
         const set = {number:i+1, type:timed ? "timed" : "working", side:entry.dataset.side || "both", is_bodyweight:bodyweight};
         if (timed) {
           if (load !== "") set.duration_seconds = Number(load);
@@ -261,7 +318,7 @@ function restoreDraft() {
       const idx = templateData.exercises.findIndex(e=>e.prescription_code===item.prescription_code || e.exercise_code===item.substitution_for_code || e.exercise_code===item.exercise_code);
       const card = [...$("exerciseList").querySelectorAll(".exercise-card")][idx];
       if (!card) return;
-      if (item.substitution_for_code && card.querySelector(".alt-select")) card.querySelector(".alt-select").value = item.exercise_code;
+      if (item.substitution_for_code && card.querySelector(".alt-select")) { card.querySelector(".alt-select").value = item.exercise_code; card.querySelector(".alt-select").dispatchEvent(new Event("change")); }
       card.querySelector(".bodyweight-check").checked = item.sets?.some(x=>x.is_bodyweight) || draft.bodyweight?.[idx] || false;
       item.sets.forEach(set=>{
         const rowIndex = Math.max(0, Number(set.number || 1)-1);
@@ -303,10 +360,12 @@ async function submitWorkout() {
       showPendingSuccess();
       return;
     }
-    const result = await api("/api/sessions", {method:"POST", body:JSON.stringify(payload)});
-    localStorage.removeItem(activeDraftKey);
-    $("successText").textContent = result.duplicate ? "Це тренування вже було збережене." : `ID запису: ${result.session_id}`;
-    ["homeView","workoutView","loginView"].forEach(hide); show("successView");
+    const result = editingSessionId
+      ? await api(`/api/sessions/${editingSessionId}`, {method:"PUT", body:JSON.stringify(payload)})
+      : await api("/api/sessions", {method:"POST", body:JSON.stringify(payload)});
+    localStorage.removeItem(activeDraftKey); editingSessionId = null;
+    $("successText").textContent = result.duplicate ? "Це тренування вже було збережене." : (result.session_id ? `ID запису: ${result.session_id}` : "Зміни збережено.");
+    ["homeView","workoutView","loginView"].forEach(hide); show("successView"); hide("bottomNav");
   } catch (e) {
     if (!navigator.onLine) {
       enqueue(payload); showPendingSuccess();
@@ -324,7 +383,7 @@ function enqueue(payload) {
 }
 function showPendingSuccess() {
   $("successText").textContent = "Немає інтернету. Тренування збережене на iPhone та синхронізується після відновлення зв’язку.";
-  ["homeView","workoutView","loginView"].forEach(hide); show("successView");
+  ["homeView","workoutView","loginView"].forEach(hide); show("successView"); hide("bottomNav");
 }
 async function syncPending() {
   if (!navigator.onLine || !localStorage.getItem("fitness-pending")) return;
@@ -347,12 +406,18 @@ async function openHistory() {
       const card = document.createElement("article"); card.className = "history-card";
       const dateLabel = new Date(`${s.workout_date}T12:00:00`).toLocaleDateString("uk-UA",{day:"2-digit",month:"long",year:"numeric"});
       const groups = {};
-      (s.exercises||[]).forEach(e=>{ if(!groups[e.sequence]) groups[e.sequence]={name:e.exercise_name,sets:[]}; if(e.set_number!=null) groups[e.sequence].sets.push(e); });
+      (s.exercises||[]).forEach(e=>{ groups[e.sequence]={name:e.exercise_name,sets:e.sets||[]}; });
       const details = Object.values(groups).map(e=>`<div class="history-exercise"><strong>${escapeHtml(e.name)}</strong><div>${e.sets.map(x=>`${x.side==='left'?'ліва':x.side==='right'?'права':'підхід'}: ${x.is_bodyweight?'власна вага':(x.weight_kg!=null?`${x.weight_kg} кг`:x.assistance_kg!=null?`допомога ${x.assistance_kg} кг`:"—")} × ${x.reps??(x.duration_seconds!=null?`${x.duration_seconds} с`:"—")} · RIR ${x.rir??"—"}`).join("<br>")}</div></div>`).join("");
-      card.innerHTML = `<div class="history-head"><div><strong>${escapeHtml(s.template_name)}</strong><div class="muted">${dateLabel} · ${s.duration_minutes??"—"} хв</div></div><span class="history-status">${s.status==='partial'?'Часткове':'Завершено'}</span></div><details><summary>Переглянути вправи</summary>${details||'<p class="muted">Дані вправ відсутні.</p>'}${s.general_notes?`<p class="muted">${escapeHtml(s.general_notes)}</p>`:""}</details>`;
+      const cardio=(s.cardio||[]).map(c=>`<div class="history-exercise"><strong>${escapeHtml(c.activity_type)}</strong>${c.duration_seconds?` · ${Math.round(c.duration_seconds/60)} хв`:""}${c.distance_m?` · ${c.distance_m} м`:""}${c.avg_heart_rate?` · пульс ${c.avg_heart_rate}`:""}</div>`).join("");
+      card.innerHTML = `<div class="history-head"><div><strong>${escapeHtml(s.template_name)}</strong><div class="muted">${dateLabel} · ${s.duration_minutes??"—"} хв</div></div><span class="history-status">${s.status==='partial'?'Часткове':'Завершено'}</span></div><details><summary>Переглянути результати</summary>${details||'<p class="muted">Дані вправ відсутні.</p>'}${cardio}${s.general_notes?`<p class="muted">${escapeHtml(s.general_notes)}</p>`:""}</details><div class="history-actions"><button class="secondary edit-session" type="button">Редагувати</button><button class="danger delete-session" type="button">Видалити</button></div>`;
+      card.querySelector(".edit-session").addEventListener("click",()=>openWorkout(s.template_code,s));
+      card.querySelector(".delete-session").addEventListener("click",async()=>{
+        if(!confirm(`Видалити тренування «${s.template_name}» від ${dateLabel}? Цю дію не можна скасувати.`)) return;
+        try { await api(`/api/sessions/${s.id}`,{method:"DELETE",body:"{}"}); toast("Тренування видалено."); await openHistory(); } catch(e){toast(e.message);}
+      });
       list.appendChild(card);
     });
-    ["homeView","workoutView","loginView","successView"].forEach(hide); show("historyView");
+    ["homeView","workoutView","loginView","successView","settingsView"].forEach(hide); show("historyView"); updateBottomNav("history");
   } catch(e) { toast(e.message); }
 }
 
@@ -362,11 +427,14 @@ $("loginForm").addEventListener("submit", async e=>{
   catch(err){$("loginError").textContent=err.message;}
 });
 $("logoutBtn").addEventListener("click", async()=>{await api("/api/logout",{method:"POST",body:"{}"});showLogin();});
+$("navTemplates").addEventListener("click",loadHome);
+$("navHistory").addEventListener("click",openHistory);
+$("navSettings").addEventListener("click",()=>{["homeView","workoutView","historyView","successView","loginView"].forEach(hide);show("settingsView");updateBottomNav("settings");});
 $("backBtn").addEventListener("click",()=>{saveDraft();loadHome();});
 $("saveDraftBtn").addEventListener("click",()=>{saveDraft();toast("Чернетку збережено.");});
 $("finishBtn").addEventListener("click",submitWorkout);
 $("newWorkoutBtn").addEventListener("click",loadHome);
-$("historyBtn").addEventListener("click",openHistory);
+$("historyBtn")?.addEventListener("click",openHistory);
 $("historyBackBtn").addEventListener("click",loadHome);
 $("workoutView").addEventListener("input",e=>{if(e.target.closest(".session-meta")||e.target.id==="generalNotes")saveDraft();});
 $("workoutView").addEventListener("change",e=>{if(e.target.closest(".session-meta")||e.target.closest(".exercise-card")||e.target.id==="generalNotes")saveDraft();});
