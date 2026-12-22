@@ -104,7 +104,7 @@ async function openWorkout(code, sessionToEdit = null) {
     $("bodyWeight").value = "";
     $("generalNotes").value = "";
     renderWorkout();
-    if (sessionToEdit) populateSessionForEdit(sessionToEdit); else restoreDraft();
+    if (sessionToEdit) populateSessionForEdit(sessionToEdit); else handleNewWorkoutStart();
     $("finishBtn").textContent = editingSessionId ? "Зберегти зміни" : "Завершити тренування";
     $("workoutTitle").textContent = editingSessionId ? `${currentTemplate.name} · редагування` : currentTemplate.name;
     ["homeView","loginView","successView","historyView"].forEach(hide);
@@ -393,6 +393,62 @@ function saveDraft() {
   localStorage.setItem(activeDraftKey, JSON.stringify(meta));
   $("saveStatus").textContent = `Чернетку збережено · ${new Date().toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"})}`;
 }
+function draftHasUserInput(draft) {
+  const payload = draft?.payload || {};
+  const hasExerciseData = (payload.exercises || []).some(item => (item.sets || []).length > 0);
+  const hasBodyweightOrAlternative =
+    (draft?.bodyweight || []).some(Boolean) ||
+    (draft?.alternatives || []).some(Boolean);
+  const hasSessionData = [
+    payload.duration_minutes, payload.sleep_hours, payload.energy_level, payload.body_weight_kg
+  ].some(value => value !== null && value !== undefined && value !== "");
+  const hasNotes = Boolean(String(payload.general_notes || "").trim());
+  const cardioFields = ["duration_seconds", "distance_m", "avg_heart_rate", "max_heart_rate", "perceived_effort"];
+  const hasCardioData = (payload.cardio || []).some(item =>
+    cardioFields.some(field => item[field] !== null && item[field] !== undefined && item[field] !== "")
+      || Boolean(item.intensity_zone)
+  );
+  return hasExerciseData || hasBodyweightOrAlternative || hasSessionData || hasNotes || hasCardioData;
+}
+
+function handleNewWorkoutStart() {
+  const raw = localStorage.getItem(activeDraftKey);
+  if (!raw) {
+    window.currentClientSessionId = uuid();
+    return;
+  }
+
+  let draft;
+  try {
+    draft = JSON.parse(raw);
+  } catch {
+    localStorage.removeItem(activeDraftKey);
+    window.currentClientSessionId = uuid();
+    return;
+  }
+
+  if (!draftHasUserInput(draft)) {
+    localStorage.removeItem(activeDraftKey);
+    window.currentClientSessionId = uuid();
+    return;
+  }
+
+  const savedDate = draft.payload?.date;
+  const dateLabel = savedDate ? ` (${savedDate})` : "";
+  const startFresh = window.confirm(
+    `Знайдено незавершену чернетку "${currentTemplate.name}"${dateLabel}.\\n\\n` +
+    "OK — почати нове тренування та видалити чернетку.\\n" +
+    "Cancel — відновити чернетку."
+  );
+
+  if (startFresh) {
+    localStorage.removeItem(activeDraftKey);
+    window.currentClientSessionId = uuid();
+  } else {
+    restoreDraft();
+  }
+}
+
 function restoreDraft() {
   const raw = localStorage.getItem(activeDraftKey);
   if (!raw) { window.currentClientSessionId = uuid(); return; }
